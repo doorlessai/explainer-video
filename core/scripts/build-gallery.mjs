@@ -18,10 +18,11 @@ const SITE_URL = "https://doorlessai.github.io/explainer-video/";
 function copyDirRecursive(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
   for (const ent of fs.readdirSync(src, { withFileTypes: true })) {
+    if (ent.name.startsWith(".") || ent.isSymbolicLink()) continue;
     const s = path.join(src, ent.name);
     const d = path.join(dest, ent.name);
     if (ent.isDirectory()) copyDirRecursive(s, d);
-    else fs.copyFileSync(s, d);
+    else if (ent.isFile()) fs.copyFileSync(s, d);
   }
 }
 
@@ -30,11 +31,20 @@ function collectUsedThreeJsmFiles() {
   const jsmRoot = path.join(REPO_ROOT, "node_modules/three/examples/jsm");
   if (!fs.existsSync(jsmRoot)) return [];
   const used = new Set();
+  const sourceFiles = [];
   for (const dir of fs.readdirSync(stylesDir)) {
     const htmlPath = path.join(stylesDir, dir, "demo/index.html");
-    if (!fs.existsSync(htmlPath)) continue;
-    const txt = fs.readFileSync(htmlPath, "utf-8");
-    for (const m of txt.matchAll(/\/node_modules\/three\/examples\/jsm\/([^"']+)/g)) {
+    if (fs.existsSync(htmlPath)) sourceFiles.push(htmlPath);
+  }
+  const runtimeDir = path.join(REPO_ROOT, "core/runtime");
+  if (fs.existsSync(runtimeDir)) {
+    for (const file of fs.readdirSync(runtimeDir)) {
+      if (file.endsWith(".js")) sourceFiles.push(path.join(runtimeDir, file));
+    }
+  }
+  for (const srcPath of sourceFiles) {
+    const txt = fs.readFileSync(srcPath, "utf-8");
+    for (const m of txt.matchAll(/\/node_modules\/three\/examples\/jsm\/([^"']+\.js)/g)) {
       used.add(m[1]);
     }
   }
@@ -64,18 +74,42 @@ export function buildGallerySite() {
   fs.writeFileSync(path.join(DOCS_DIR, ".nojekyll"), "", "utf-8");
 
   // 1. Copy runtime & Three.js + JSM addons into docs/runtime and docs/vendor
-  copyDirRecursive(path.join(REPO_ROOT, "core/runtime"), path.join(DOCS_DIR, "runtime"));
-  fs.mkdirSync(path.join(DOCS_DIR, "vendor"), { recursive: true });
+  const runtimeOut = path.join(DOCS_DIR, "runtime");
+  const vendorOut = path.join(DOCS_DIR, "vendor");
+  // Prune generated outputs so removed source modules (e.g. stale JSM deps) don't linger.
+  fs.rmSync(runtimeOut, { recursive: true, force: true });
+  fs.rmSync(vendorOut, { recursive: true, force: true });
+  fs.mkdirSync(runtimeOut, { recursive: true });
+  fs.mkdirSync(vendorOut, { recursive: true });
+  copyDirRecursive(path.join(REPO_ROOT, "core/runtime"), runtimeOut);
   for (const f of ["three.module.js", "three.core.js"]) {
     const src = path.join(REPO_ROOT, "node_modules/three/build", f);
-    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(DOCS_DIR, "vendor", f));
+    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(vendorOut, f));
+  }
+  const threeLicense = path.join(REPO_ROOT, "node_modules/three/LICENSE");
+  if (fs.existsSync(threeLicense)) {
+    fs.copyFileSync(threeLicense, path.join(vendorOut, "LICENSE-THREE.txt"));
   }
   const jsmFiles = collectUsedThreeJsmFiles();
   for (const rel of jsmFiles) {
     const src = path.join(REPO_ROOT, "node_modules/three/examples/jsm", rel);
-    const dst = path.join(DOCS_DIR, "vendor/jsm", rel);
+    const dst = path.join(vendorOut, "jsm", rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     fs.copyFileSync(src, dst);
+  }
+  // Draco decoder runtime for GLB assets (decoder path is rewritten to ../vendor/jsm/libs/draco/).
+  if (jsmFiles.includes("loaders/DRACOLoader.js")) {
+    const dracoSrc = path.join(REPO_ROOT, "node_modules/three/examples/jsm/libs/draco");
+    const dracoDst = path.join(vendorOut, "jsm/libs/draco");
+    fs.mkdirSync(dracoDst, { recursive: true });
+    for (const f of ["draco_decoder.js", "draco_decoder.wasm", "draco_wasm_wrapper.js"]) {
+      const src = path.join(dracoSrc, f);
+      if (fs.existsSync(src)) fs.copyFileSync(src, path.join(dracoDst, f));
+    }
+    // License/notice materials for the vendored Draco decoder (Apache-2.0).
+    const dracoReadme = path.join(dracoSrc, "README.md");
+    if (fs.existsSync(dracoReadme)) fs.copyFileSync(dracoReadme, path.join(dracoDst, "README.md"));
+    fs.copyFileSync(path.join(__dirname, "licenses/Apache-2.0.txt"), path.join(dracoDst, "LICENSE"));
   }
 
   for (const rtName of fs.readdirSync(path.join(DOCS_DIR, "runtime"))) {
@@ -96,10 +130,23 @@ export function buildGallerySite() {
   fs.mkdirSync(demosOut, { recursive: true });
 
   const enrichedStyles = styles.map((s) => {
-    const srcHtml = path.join(REPO_ROOT, "styles", s.id, "demo/index.html");
+    const srcDemoDir = path.join(REPO_ROOT, "styles", s.id, "demo");
+    const srcHtml = path.join(srcDemoDir, "index.html");
     const srcStyleMd = path.join(REPO_ROOT, "styles", s.id, "STYLE.md");
     const outStyleDir = path.join(demosOut, s.id);
     fs.mkdirSync(outStyleDir, { recursive: true });
+
+    // Copy local model/texture assets (e.g. .glb files in demo/assets/) alongside the demo.
+    if (fs.existsSync(srcDemoDir)) {
+      for (const ent of fs.readdirSync(srcDemoDir, { withFileTypes: true })) {
+        if (ent.name === "index.html") continue;
+        if (ent.name.startsWith(".") || ent.isSymbolicLink()) continue;
+        const src = path.join(srcDemoDir, ent.name);
+        const dst = path.join(outStyleDir, ent.name);
+        if (ent.isDirectory()) copyDirRecursive(src, dst);
+        else if (ent.isFile()) fs.copyFileSync(src, dst);
+      }
+    }
 
     if (fs.existsSync(srcHtml)) {
       let html = fs.readFileSync(srcHtml, "utf-8");

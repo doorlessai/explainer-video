@@ -16,9 +16,9 @@
 
 <br/>
 
-Desde Vox, Kurzgesagt y Fern hasta 3Blue1Brown, LEMMiNO y Branch Education, explora **132 plantillas deterministas** en `Three.js`, `WebGL` y `Canvas`. Los desarrolladores disponen de **32 plantillas** para lanzamientos en 3D, demostraciones de CLI y Shorts. Renderiza en 1080p en tu equipo con **Claude Code**, **Codex**, **Antigravity** o **Cursor**.
+Desde Vox, Kurzgesagt y Fern hasta 3Blue1Brown, LEMMiNO y Branch Education, explora **133 plantillas deterministas** en `Three.js`, `WebGL` y `Canvas`. Los desarrolladores disponen de **33 plantillas** para lanzamientos en 3D, demostraciones de CLI y Shorts. Renderiza en 1080p en tu equipo con **Claude Code**, **Codex**, **Antigravity** o **Cursor**.
 
-[Inicio Rápido](#quick-start) · [Guía en X](https://x.com/AveryRunsAI/status/2129862667384897708) · [132 Estilos](#styles) · [FAQ](#faq) · [Comunidad](#community)
+[Inicio Rápido](#quick-start) · [Guía en X](https://x.com/AveryRunsAI/status/2129862667384897708) · [133 Estilos](#styles) · [FAQ](#faq) · [Comunidad](#community)
 
 [**▶ Ver con sonido y probar 100+ estilos en vivo ↗**](https://doorlessai.github.io/explainer-video/?lang=es)
 
@@ -217,13 +217,13 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 <a id="styles"></a>
 
-## Catálogo Completo — 132 Estilos en 8 Colecciones
+## Catálogo Completo — 133 Estilos en 8 Colecciones
 
 Cada plantilla se adapta de forma nativa a **`16:9`** y **`9:16`** — haz clic en cualquier colección para desplegar las vistas previas:
 
 <a id="01-product-launch"></a>
 <details>
-<summary><b>01 · Productos y Lanzamientos</b> &nbsp;<code>10 estilos</code> &nbsp;<sub>3D MacBook · Spatial Glass · Commit Skyline</sub></summary>
+<summary><b>01 · Productos y Lanzamientos</b> &nbsp;<code>11 estilos</code> &nbsp;<sub>3D MacBook · Spatial Glass · Commit Skyline</sub></summary>
 
 <br/>
 
@@ -297,6 +297,14 @@ Cada plantilla se adapta de forma nativa a **`16:9`** y **`9:16`** — haz clic 
       <a href="../../styles/founder-mrr-milestone/STYLE.md"><b>Founder Revenue Milestone</b></a><br/>
       <sub>Follow the first subscription through a sapphire ledger to a five-figure monthly run rate.</sub>
     </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://doorlessai.github.io/explainer-video/?lang=es"><img src="https://doorlessai.github.io/explainer-video/cards/glb-3d-showcase.webp" width="100%" alt="GLB Model Showcase" /></a><br/>
+      <a href="../../styles/glb-3d-showcase/STYLE.md"><b>GLB Model Showcase</b></a><br/>
+      <sub>Drop a rigged .glb asset into a lit dark studio. The loader auto-normalizes it, scrubs its embedded animation track deterministically, and projects its Box3 bounds into readcheck so typography stays clear.</sub>
+    </td>
+    <td width="50%"></td>
   </tr>
 </table>
 
@@ -1305,7 +1313,7 @@ Yes — MIT open-source with zero subscriptions. Every frame renders determinist
 <details open>
 <summary><b>How does it compare to AI video models (Sora/Runway) or Remotion/Manim?</b></summary>
 
-**AI video models** garble text, hallucinate numbers, and charge per retry. **Remotion & Manim** require building scenes from scratch. **`explainer-video`** equips your coding agent with 132 art-directed 3D & editorial worlds plus automated `readcheck` overlap QA — crisp typography, accurate data, and instant re-renders.
+**AI video models** garble text, hallucinate numbers, and charge per retry. **Remotion & Manim** require building scenes from scratch. **`explainer-video`** equips your coding agent with 133 art-directed 3D & editorial worlds plus automated `readcheck` overlap QA — crisp typography, accurate data, and instant re-renders.
 
 </details>
 
@@ -1326,7 +1334,7 @@ No. You pick a style ID and describe the topic; your agent writes the scene para
 <details>
 <summary><b>Does every style support both 16:9 horizontal and 9:16 vertical?</b></summary>
 
-Yes. All 132 templates support `16:9` (1920×1080) and `9:16` (1080×1920). The automated `readcheck` suite checks text bounds and collisions in both formats.
+Yes. All 133 templates support `16:9` (1920×1080) and `9:16` (1080×1920). The automated `readcheck` suite checks text bounds and collisions in both formats.
 
 </details>
 

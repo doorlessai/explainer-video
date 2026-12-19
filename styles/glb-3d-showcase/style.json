@@ -1,0 +1,45 @@
+{
+  "id": "glb-3d-showcase",
+  "station": "01-product-launch",
+  "stationTitleEn": "Product & App Showcases",
+  "stationTitleZh": "产品揭幕与独立开发",
+  "order": 133,
+  "titleEn": "GLB Model Showcase",
+  "titleZh": "外部 GLB 三维模型展台",
+  "taglineEn": "Drop a rigged .glb asset into a lit dark studio. The loader auto-normalizes it, scrubs its embedded animation track deterministically, and projects its Box3 bounds into readcheck so typography stays clear.",
+  "taglineZh": "把带骨骼动画的 .glb 模型直接放入暗色摄影棚：自动归一化尺寸与落地点、按绝对时间轴确定性播放内嵌动画，并将屏幕空间包围盒接入 readcheck 避免文字遮挡。",
+  "palette": [
+    "#070D18",
+    "#46C2FF",
+    "#9FB7CE",
+    "#D98B4A",
+    "#EAF4FF"
+  ],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "Custom Blender or open-source .glb product showcases",
+    "Mechanical cutaways and sci-fi hardware launches",
+    "Demos that need deterministic rigged animation capture"
+  ],
+  "bestForZh": [
+    "Blender 或开源库导出的自定义 .glb 模型展示",
+    "机械结构与科幻硬件产品发布片",
+    "需要确定性骨骼动画逐帧渲染的三维演示"
+  ],
+  "demoTitleEn": "Orbital Relay · Deterministic GLB Stage",
+  "demoTitleZh": "轨道中继站 · 确定性 GLB 三维展台",
+  "duration": 16,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "GLTFLoader + DRACOLoader wrapper",
+    "Auto-normalized Box3 stage fit",
+    "THREE.AnimationMixer absolute-time scrub",
+    "Readcheck 3D obstacle projection",
+    "Physical World · noir-maquette"
+  ],
+  "featured": true,
+  "featuredRank": 13
+}

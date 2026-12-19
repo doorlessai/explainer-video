@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Readcheck 3D Obstacle Fixture</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+
+  const params = new URLSearchParams(location.search);
+  const overlapParam = params.get("overlap");
+  const overlapMode =
+    overlapParam === "1" ? "full" : overlapParam === null || overlapParam === "0" ? "none" : "ratio";
+  const overlapRatio = overlapMode === "ratio" ? Number(overlapParam) : null;
+  const domMode = params.get("dom") === "1";
+  const avoid = params.get("avoid") !== "0";
+  const obstacleAlpha = params.has("obAlpha") ? Number(params.get("obAlpha")) : 1;
+  const textAlpha = params.has("textAlpha") ? Number(params.get("textAlpha")) : 1;
+
+  const stage = new ExplainerStage({
+    id: "readcheck-obstacle-fixture",
+    title: "Readcheck Obstacle Fixture",
+    duration: 3,
+    fps: 10,
+    bg: "#081220",
+  });
+
+  if (domMode) {
+    const el = document.createElement("div");
+    el.setAttribute("data-rc", "headline");
+    el.textContent = "DOM obstacle sample";
+    el.style.position = "absolute";
+    el.style.left = "260px";
+    el.style.top = "460px";
+    el.style.fontSize = "42px";
+    el.style.fontWeight = "700";
+    el.style.lineHeight = "1.2";
+    el.style.color = "#FFFFFF";
+    el.style.whiteSpace = "nowrap";
+    el.style.opacity = String(textAlpha);
+    stage.domLayer.appendChild(el);
+  }
+
+  stage.start((t, st) => {
+    const { ctx, W, H } = st;
+    ctx.fillStyle = "#081220";
+    ctx.fillRect(0, 0, W, H);
+
+    // Deterministic moving bars keep pixel variance and motion delta above thresholds.
+    for (let i = 0; i < 6; i++) {
+      const x = ((t * 190 + i * (W / 6)) % (W + 160)) - 80;
+      ctx.fillStyle = i % 2 === 0 ? "#38bdf8" : "#f59e0b";
+      ctx.globalAlpha = 0.55;
+      ctx.fillRect(x, 0, 96, H);
+    }
+    ctx.globalAlpha = 1;
+
+    const obstacleOpts = { label: "test-cube", padding: 0, avoid, alpha: obstacleAlpha };
+
+    if (domMode) {
+      if (overlapMode === "none") {
+        st.registerObstacleRect({ x0: 1200, y0: 80, x1: 1760, y1: 560, ...obstacleOpts });
+      } else {
+        // Covers the DOM text element at 260,460 so readcheck must flag an obstacle collision.
+        st.registerObstacleRect({ x0: 180, y0: 400, x1: 900, y1: 600, ...obstacleOpts });
+      }
+      return;
+    }
+
+    st.drawText("Readcheck obstacle sample", 260, 500, {
+      size: 42,
+      weight: 700,
+      color: "#FFFFFF",
+      baseline: "middle",
+      alpha: textAlpha,
+      role: "headline",
+    });
+
+    if (overlapMode === "full") {
+      // Covers the text above so readcheck must flag an obstacle collision.
+      st.registerObstacleRect({ x0: 200, y0: 320, x1: 900, y1: 680, ...obstacleOpts });
+    } else if (overlapMode === "ratio") {
+      const tb = st.frameTexts[st.frameTexts.length - 1];
+      const frac = Number.isFinite(overlapRatio) ? Math.max(0, Math.min(1, overlapRatio)) : 0;
+      st.registerObstacleRect({
+        x0: tb.x0,
+        y0: tb.y0,
+        x1: tb.x0 + (tb.x1 - tb.x0) * frac,
+        y1: tb.y1,
+        ...obstacleOpts,
+      });
+    } else {
+      st.registerObstacleRect({ x0: 1200, y0: 80, x1: 1760, y1: 560, ...obstacleOpts });
+    }
+  });
+</script>
+</body>
+</html>

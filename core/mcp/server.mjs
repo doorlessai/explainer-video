@@ -44,7 +44,7 @@ const TOOLS = [
     name: "open_explainer_studio",
     title: "Open Explainer Studio",
     description:
-      "Browse 100+ YouTube 3D & animation styles and developer 3D launches in Explainer Video Studio. Search 132 deterministic templates, preview palettes, choose 16:9 or 9:16 and start a video prompt.",
+      "Browse 100+ YouTube 3D & animation styles and developer 3D launches in Explainer Video Studio. Search 133 deterministic templates, preview palettes, choose 16:9 or 9:16 and start a video prompt.",
     inputSchema: {
       type: "object",
       properties: {

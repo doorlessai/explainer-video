@@ -16,9 +16,9 @@
 
 <br/>
 
-Vox, Kurzgesagt, Fern, 3Blue1Brown, LEMMiNO, Branch Education 등의 스타일을 제공합니다. `Three.js`, `WebGL`, `Canvas` 기반의 **결정론적 템플릿 132개** 중 **32개**는 개발자용 3D 제품 출시 영상, CLI 데모, 쇼츠용입니다. **Claude Code**, **Codex**, **Antigravity**, **Cursor**로 1080p 영상을 로컬에서 렌더링하세요.
+Vox, Kurzgesagt, Fern, 3Blue1Brown, LEMMiNO, Branch Education 등의 스타일을 제공합니다. `Three.js`, `WebGL`, `Canvas` 기반의 **결정론적 템플릿 133개** 중 **33개**는 개발자용 3D 제품 출시 영상, CLI 데모, 쇼츠용입니다. **Claude Code**, **Codex**, **Antigravity**, **Cursor**로 1080p 영상을 로컬에서 렌더링하세요.
 
-[빠른 시작](#quick-start) · [X 가이드](https://x.com/AveryRunsAI/status/2129862667384897708) · [132가지 스타일](#styles) · [FAQ](#faq) · [커뮤니티](#community)
+[빠른 시작](#quick-start) · [X 가이드](https://x.com/AveryRunsAI/status/2129862667384897708) · [133가지 스타일](#styles) · [FAQ](#faq) · [커뮤니티](#community)
 
 [**▶ 사운드 켜고 시청 & 100+ 스타일 라이브 체험 ↗**](https://doorlessai.github.io/explainer-video/?lang=ko)
 
@@ -217,13 +217,13 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 <a id="styles"></a>
 
-## 전체 카탈로그 — 8개 컬렉션 132가지 스타일
+## 전체 카탈로그 — 8개 컬렉션 133가지 스타일
 
 모든 템플릿이 **`16:9`** · **`9:16`** 화면을 네이티브 지원합니다 — 아래 컬렉션을 클릭해 미리보기를 펼쳐 보세요:
 
 <a id="01-product-launch"></a>
 <details>
-<summary><b>01 · 제품 출시 · SaaS 런칭</b> &nbsp;<code>10 개</code> &nbsp;<sub>3D MacBook · Spatial Glass · Commit Skyline</sub></summary>
+<summary><b>01 · 제품 출시 · SaaS 런칭</b> &nbsp;<code>11 개</code> &nbsp;<sub>3D MacBook · Spatial Glass · Commit Skyline</sub></summary>
 
 <br/>
 
@@ -297,6 +297,14 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <a href="../../styles/founder-mrr-milestone/STYLE.md"><b>Founder Revenue Milestone</b></a><br/>
       <sub>Follow the first subscription through a sapphire ledger to a five-figure monthly run rate.</sub>
     </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://doorlessai.github.io/explainer-video/?lang=ko"><img src="https://doorlessai.github.io/explainer-video/cards/glb-3d-showcase.webp" width="100%" alt="GLB Model Showcase" /></a><br/>
+      <a href="../../styles/glb-3d-showcase/STYLE.md"><b>GLB Model Showcase</b></a><br/>
+      <sub>Drop a rigged .glb asset into a lit dark studio. The loader auto-normalizes it, scrubs its embedded animation track deterministically, and projects its Box3 bounds into readcheck so typography stays clear.</sub>
+    </td>
+    <td width="50%"></td>
   </tr>
 </table>
 
@@ -1305,7 +1313,7 @@ Yes — MIT open-source with zero subscriptions. Every frame renders determinist
 <details open>
 <summary><b>How does it compare to AI video models (Sora/Runway) or Remotion/Manim?</b></summary>
 
-**AI video models** garble text, hallucinate numbers, and charge per retry. **Remotion & Manim** require building scenes from scratch. **`explainer-video`** equips your coding agent with 132 art-directed 3D & editorial worlds plus automated `readcheck` overlap QA — crisp typography, accurate data, and instant re-renders.
+**AI video models** garble text, hallucinate numbers, and charge per retry. **Remotion & Manim** require building scenes from scratch. **`explainer-video`** equips your coding agent with 133 art-directed 3D & editorial worlds plus automated `readcheck` overlap QA — crisp typography, accurate data, and instant re-renders.
 
 </details>
 
@@ -1326,7 +1334,7 @@ No. You pick a style ID and describe the topic; your agent writes the scene para
 <details>
 <summary><b>Does every style support both 16:9 horizontal and 9:16 vertical?</b></summary>
 
-Yes. All 132 templates support `16:9` (1920×1080) and `9:16` (1080×1920). The automated `readcheck` suite checks text bounds and collisions in both formats.
+Yes. All 133 templates support `16:9` (1920×1080) and `9:16` (1080×1920). The automated `readcheck` suite checks text bounds and collisions in both formats.
 
 </details>
 

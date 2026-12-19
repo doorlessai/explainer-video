@@ -16,9 +16,9 @@
 
 <br/>
 
-涵盖 Vox、Kurzgesagt、Fern、3Blue1Brown、LEMMiNO、Branch Education 等频道画风。共 **132 款确定性模板**，含 **32 款开发者 3D 产品发布、命令行演示与 Shorts 模板**。基于 `Three.js`、`WebGL` 和 `Canvas`，可用 **Claude Code**、**Codex**、**Google Antigravity** 或 **Cursor** 在本地导出 1080p 视频。
+涵盖 Vox、Kurzgesagt、Fern、3Blue1Brown、LEMMiNO、Branch Education 等频道画风。共 **133 款确定性模板**，含 **33 款开发者 3D 产品发布、命令行演示与 Shorts 模板**。基于 `Three.js`、`WebGL` 和 `Canvas`，可用 **Claude Code**、**Codex**、**Google Antigravity** 或 **Cursor** 在本地导出 1080p 视频。
 
-[快速上手](#quick-start) · [X 教程](https://x.com/AveryRunsAI/status/2129862667384897708) · [132 款风格](#styles) · [常见问题](#faq) · [社区](#community)
+[快速上手](#quick-start) · [X 教程](https://x.com/AveryRunsAI/status/2129862667384897708) · [133 款风格](#styles) · [常见问题](#faq) · [社区](#community)
 
 [**▶ 开启声音看完整宣传片 & 在线试玩 100+ 款画风 ↗**](https://doorlessai.github.io/explainer-video/?lang=zh-CN)
 
@@ -217,13 +217,13 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 <a id="styles"></a>
 
-## 完整目录 — 8 大系列共 132 款纯代码风格
+## 完整目录 — 8 大系列共 133 款纯代码风格
 
-全部 132 款模板原生适配 **`16:9` 横屏** 与 **`9:16` 竖屏**——点击下方任意分类即可展开动图预览：
+全部 133 款模板原生适配 **`16:9` 横屏** 与 **`9:16` 竖屏**——点击下方任意分类即可展开动图预览：
 
 <a id="01-product-launch"></a>
 <details>
-<summary><b>01 · 产品发布与独立开发</b> &nbsp;<code>10 款</code> &nbsp;<sub>3D MacBook · 空间毛玻璃 · 开源天际线</sub></summary>
+<summary><b>01 · 产品发布与独立开发</b> &nbsp;<code>11 款</code> &nbsp;<sub>3D MacBook · 空间毛玻璃 · 开源天际线</sub></summary>
 
 <br/>
 
@@ -297,6 +297,14 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <a href="../../styles/founder-mrr-milestone/STYLE.md"><b>独立开发营收里程碑</b></a><br/>
       <sub>从第一笔订阅开始，沿着蓝宝石色增长曲线，见证月经常性收入突破五万美金。</sub>
     </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://doorlessai.github.io/explainer-video/?lang=zh-CN"><img src="https://doorlessai.github.io/explainer-video/cards/glb-3d-showcase.webp" width="100%" alt="外部 GLB 三维模型展台" /></a><br/>
+      <a href="../../styles/glb-3d-showcase/STYLE.md"><b>外部 GLB 三维模型展台</b></a><br/>
+      <sub>把带骨骼动画的 .glb 模型直接放入暗色摄影棚：自动归一化尺寸与落地点、按绝对时间轴确定性播放内嵌动画，并将屏幕空间包围盒接入 readcheck 避免文字遮挡。</sub>
+    </td>
+    <td width="50%"></td>
   </tr>
 </table>
 
@@ -1305,7 +1313,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 <details open>
 <summary><b>它和 AI 视频大模型（Sora/可灵）或手写 Remotion/Manim 有什么区别？</b></summary>
 
-**AI 视频模型**遇到价格数字、代码图表与中英排版极易乱码且抽卡昂贵；**Remotion / Manim** 需要从零手写大量脚手架。**`explainer-video`** 直接为 Agent 预置 132 座艺术指导级三维与社论动效世界，自带 `readcheck` 防遮挡质检——文字锐利精准，改词秒级重渲。
+**AI 视频模型**遇到价格数字、代码图表与中英排版极易乱码且抽卡昂贵；**Remotion / Manim** 需要从零手写大量脚手架。**`explainer-video`** 直接为 Agent 预置 133 座艺术指导级三维与社论动效世界，自带 `readcheck` 防遮挡质检——文字锐利精准，改词秒级重渲。
 
 </details>
 
@@ -1326,7 +1334,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 <details>
 <summary><b>横屏 16:9 和竖屏 9:16 都原生支持吗？</b></summary>
 
-全部 132 款模板均支持 `16:9`（1920×1080）和 `9:16`（1080×1920）。`readcheck` 会自动检查两种画幅的文字越界和重叠问题。
+全部 133 款模板均支持 `16:9`（1920×1080）和 `9:16`（1080×1920）。`readcheck` 会自动检查两种画幅的文字越界和重叠问题。
 
 </details>
 

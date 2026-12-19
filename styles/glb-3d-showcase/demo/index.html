@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbital Relay · Deterministic GLB Stage</title>
+  <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<script type="module">
+  import * as THREE from 'three';
+  import { ExplainerStage } from '/core/runtime/stage.js';
+  import { createPhysicalWorld, PhysicalMaterials } from '/core/runtime/physical-world.js';
+  import { loadGLB } from '/core/runtime/glb-loader.js';
+  import { lerp, createRng, smoothstep as ease, Easing } from '/core/runtime/motion.js';
+
+  const st = new ExplainerStage({
+    id: 'glb-3d-showcase',
+    title: 'Orbital Relay · Deterministic GLB Stage',
+    duration: 16,
+    fps: 30,
+    bg: '#070D18',
+    events: [
+      { t: 0.18, sfx: 'whoosh', gain: 0.45 },
+      { t: 4.18, sfx: 'click', gain: 0.42 },
+      { t: 8.18, sfx: 'data_tick', gain: 0.45 },
+      { t: 12.18, sfx: 'chime', gain: 0.42 },
+    ],
+  });
+  st.meta.bgm = 'cyber_grid';
+
+  const world = createPhysicalWorld('noir-maquette', {
+    floor: true,
+    fov: 34,
+    shadowSpan: 9,
+    fogDensity: 0.017,
+    exposure: 1.12,
+  });
+  const { scene, camera, sun, hemi, rim, floor } = world;
+
+  // Deep navy studio finish with a warm/cool two-light rig.
+  scene.fog.color.set('#07101C');
+  floor.material.color.set('#0C1625');
+  floor.material.roughness = 0.62;
+  floor.material.metalness = 0.22;
+  sun.position.set(-5.5, 11, 7.5);
+  sun.color.set('#eaf3ff');
+  sun.intensity = 2.75;
+  rim.color.set('#46c2ff');
+  rim.position.set(6.5, 5, -7);
+  rim.intensity = 2.2;
+  hemi.color.set('#9fd8ff');
+  hemi.groundColor.set('#0a111d');
+  hemi.intensity = 0.5;
+
+  const display = new THREE.Group();
+  display.name = 'GLB-Display';
+  scene.add(display);
+
+  // Dark machined plinth and luminous trim ring.
+  const plinth = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.25, 2.42, 0.42, 72),
+    PhysicalMaterials.brushedMetal('#243347', 0.78, 0.3)
+  );
+  plinth.position.y = 0.21;
+  plinth.castShadow = true;
+  plinth.receiveShadow = true;
+  display.add(plinth);
+
+  const plinthGlow = new THREE.Mesh(
+    new THREE.TorusGeometry(2.27, 0.022, 8, 96),
+    new THREE.MeshStandardMaterial({
+      color: '#7dd3fc',
+      emissive: '#38bdf8',
+      emissiveIntensity: 2.2,
+      metalness: 0.2,
+      roughness: 0.3,
+    })
+  );
+  plinthGlow.rotation.x = Math.PI / 2;
+  plinthGlow.position.y = 0.43;
+  display.add(plinthGlow);
+
+  const floorRing = new THREE.Mesh(
+    new THREE.TorusGeometry(2.95, 0.012, 6, 120),
+    new THREE.MeshBasicMaterial({ color: '#1b4f7a', transparent: true, opacity: 0.7 })
+  );
+  floorRing.rotation.x = Math.PI / 2;
+  floorRing.position.y = 0.006;
+  display.add(floorRing);
+
+  const coreLight = new THREE.PointLight(0x46c2ff, 14, 9, 2);
+  coreLight.position.set(0, 2.6, 0);
+  display.add(coreLight);
+  const copperFill = new THREE.PointLight(0xff9a5a, 3.2, 7, 2);
+  copperFill.position.set(2.8, 2.2, 2.6);
+  display.add(copperFill);
+
+  // Deterministic starfield backdrop (seeded, purely t-driven drift).
+  const starGeo = new THREE.BufferGeometry();
+  const starRng = createRng('glb-showcase-stars');
+  const starPositions = [];
+  for (let i = 0; i < 110; i++) {
+    const angle = starRng() * Math.PI * 2;
+    const radius = 7 + starRng() * 11;
+    const y = 0.6 + starRng() * 9.5;
+    starPositions.push(Math.cos(angle) * radius, y, -Math.abs(Math.sin(angle) * radius) - 2);
+  }
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+  const stars = new THREE.Points(
+    starGeo,
+    new THREE.PointsMaterial({
+      color: '#8bd8ff',
+      size: 0.04,
+      transparent: true,
+      opacity: 0.5,
+      depthWrite: false,
+      sizeAttenuation: true,
+    })
+  );
+  scene.add(stars);
+
+  // Rigged, animated .glb asset loaded through the core helper.
+  const model = await loadGLB('./assets/orbital-relay.glb', {
+    name: 'orbital-relay.glb',
+    targetSize: 3.6,
+    anchor: 'bottom',
+    clip: 0,
+    loop: 'repeat',
+    envMapIntensity: 0.9,
+  });
+  model.root.position.y = 0.42;
+  display.add(model.root);
+
+  const CAMERA_KEYS = [
+    { t: 0, r: 11.4, h: 1.85, az: -0.46, ty: 2.05 },
+    { t: 4, r: 10.25, h: 1.55, az: -0.18, ty: 2.12 },
+    { t: 8, r: 10.0, h: 2.75, az: 0.16, ty: 2.05 },
+    { t: 12, r: 10.7, h: 1.85, az: 0.36, ty: 2.12 },
+    { t: 16, r: 11.5, h: 2.0, az: 0.5, ty: 2.05 },
+  ];
+
+  function sampleCamera(t) {
+    let a = CAMERA_KEYS[0];
+    let b = CAMERA_KEYS[CAMERA_KEYS.length - 1];
+    for (let i = 0; i < CAMERA_KEYS.length - 1; i++) {
+      if (t >= CAMERA_KEYS[i].t && t <= CAMERA_KEYS[i + 1].t) {
+        a = CAMERA_KEYS[i];
+        b = CAMERA_KEYS[i + 1];
+        break;
+      }
+    }
+    const u = ease(0, 1, (t - a.t) / Math.max(0.001, b.t - a.t));
+    return {
+      r: lerp(a.r, b.r, u),
+      h: lerp(a.h, b.h, u),
+      az: lerp(a.az, b.az, u),
+      ty: lerp(a.ty, b.ty, u),
+    };
+  }
+
+  function updateCamera(t, stage) {
+    const portrait = stage.isPortrait;
+    const key = sampleCamera(t);
+    const radius = key.r * (portrait ? 1.4 : 1.0) + Math.sin(t * 0.55) * 0.16;
+    const az = key.az * (portrait ? 0.5 : 1.0);
+    const target = new THREE.Vector3(portrait ? 0 : 0.15, portrait ? key.ty - 0.4 : key.ty, 0);
+    camera.position.set(
+      target.x + Math.sin(az) * radius,
+      target.y + key.h * (portrait ? 0.72 : 1.0),
+      target.z + Math.cos(az) * radius
+    );
+    camera.lookAt(target);
+    camera.updateMatrixWorld(true);
+    display.position.x = portrait ? 0 : 1.65;
+    display.updateMatrixWorld(true);
+    stars.rotation.y = t * 0.018;
+    stars.position.x = display.position.x * 0.2;
+  }
+
+  const BEATS = [
+    {
+      eyebrow: '01 / 04 · ASSET DROP-IN',
+      title: ['Drop in', 'a .glb'],
+      sub: 'GLTFLoader + DRACOLoader load a local model and normalize it to stage scale.',
+      chip: 'glTF 2.0 · embedded animation clip',
+    },
+    {
+      eyebrow: '02 / 04 · DETERMINISTIC RIG',
+      title: ['Scrub any', 'frame'],
+      sub: 'THREE.AnimationMixer is bound to absolute timeline t — identical poses on every headless seek.',
+      chip: 'model.setTime(t) · loop-safe',
+    },
+    {
+      eyebrow: '03 / 04 · READCHECK OBSTACLES',
+      title: ['Text stays', 'clear of 3D'],
+      sub: 'The model’s screen-space Box3 bounds are projected into readcheck so labels never overlap it.',
+      chip: 'model.registerBounds(st, camera)',
+    },
+    {
+      eyebrow: '04 / 04 · DUAL-ASPECT SHIP',
+      title: ['Drop. Sync.', 'Render.'],
+      sub: 'One deterministic scene renders crisp 16:9 and 9:16 frames in a single headless pass.',
+      chip: 'node core/build-film.mjs glb-3d-showcase',
+    },
+  ];
+
+  function beatEnvelope(t, index) {
+    const start = index * 4;
+    const end = start + 4;
+    const inStart = index === 0 ? 0.18 : start + 0.16;
+    const inEnd = inStart + 0.5;
+    const outStart = end - 0.46;
+    const outEnd = end - 0.08;
+    if (t <= inStart || t >= outEnd) return 0;
+    if (t < inEnd) return Easing.easeOutCubic((t - inStart) / (inEnd - inStart));
+    if (t > outStart) return 1 - Easing.easeOutCubic((t - outStart) / (outEnd - outStart));
+    return 1;
+  }
+
+  function drawBeatCopy(t, stage) {
+    const { ctx, isPortrait, safe, W } = stage;
+    const index = Math.min(BEATS.length - 1, Math.max(0, Math.floor(t / 4)));
+    const beat = BEATS[index];
+    const alpha = beatEnvelope(t, index);
+    if (alpha <= 0.01) return;
+
+    const accent = '#46c2ff';
+    const ink = '#EAF4FF';
+    const muted = '#AFC3DA';
+
+    if (isPortrait) {
+      const cx = W / 2;
+      const top = safe.top + 6;
+      stage.drawText(beat.eyebrow, cx, top, {
+        size: 19,
+        weight: 700,
+        color: accent,
+        align: 'center',
+        baseline: 'top',
+        letterSpacing: 2.2,
+        maxWidth: safe.w,
+        alpha,
+        role: 'eyebrow',
+      });
+      let y = top + 40;
+      for (const line of beat.title) {
+        stage.drawText(line, cx, y, {
+          size: 80,
+          weight: 800,
+          color: ink,
+          align: 'center',
+          baseline: 'top',
+          maxWidth: safe.w - 8,
+          letterSpacing: -2.4,
+          alpha,
+          role: 'headline',
+        });
+        y += 88;
+      }
+      const subY = 1508;
+      stage.drawParagraph(beat.sub, cx, subY, safe.w - 54, 40, {
+        size: 28,
+        weight: 500,
+        color: muted,
+        align: 'center',
+        baseline: 'top',
+        maxWidth: safe.w - 54,
+        alpha,
+        role: 'sub',
+      });
+      stage.drawChip(beat.chip, cx, 1612, {
+        size: 17,
+        weight: 600,
+        padX: 16,
+        padY: 8,
+        bg: 'rgba(70,194,255,0.12)',
+        border: 'rgba(70,194,255,0.42)',
+        color: '#BFE6FF',
+        align: 'center',
+        alpha,
+        dotColor: accent,
+      });
+    } else {
+      const x = safe.left;
+      const top = safe.top + 14;
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.9;
+      ctx.fillStyle = accent;
+      ctx.fillRect(x, top + 4, 42, 3);
+      ctx.restore();
+      stage.drawText(beat.eyebrow, x, top + 22, {
+        size: 21,
+        weight: 700,
+        color: accent,
+        align: 'left',
+        baseline: 'top',
+        letterSpacing: 2.0,
+        maxWidth: 620,
+        alpha,
+        role: 'eyebrow',
+      });
+      let y = top + 68;
+      for (const line of beat.title) {
+        stage.drawText(line, x, y, {
+          size: 92,
+          weight: 800,
+          color: ink,
+          align: 'left',
+          baseline: 'top',
+          maxWidth: 640,
+          letterSpacing: -3.0,
+          alpha,
+          role: 'headline',
+        });
+        y += 102;
+      }
+      const subH = stage.drawParagraph(beat.sub, x, y + 26, 520, 40, {
+        size: 29,
+        weight: 500,
+        color: muted,
+        align: 'left',
+        baseline: 'top',
+        maxWidth: 520,
+        alpha,
+        role: 'sub',
+      });
+      stage.drawChip(beat.chip, x, y + 26 + subH + 34, {
+        size: 18,
+        weight: 600,
+        padX: 17,
+        padY: 9,
+        bg: 'rgba(70,194,255,0.12)',
+        border: 'rgba(70,194,255,0.42)',
+        color: '#BFE6FF',
+        align: 'left',
+        alpha,
+        dotColor: accent,
+      });
+    }
+  }
+
+  function drawVignette(stage) {
+    const { ctx, W, H } = stage;
+    const g = ctx.createRadialGradient(W * 0.55, H * 0.45, Math.min(W, H) * 0.2, W * 0.55, H * 0.5, Math.max(W, H) * 0.72);
+    g.addColorStop(0, 'rgba(3,7,14,0)');
+    g.addColorStop(1, 'rgba(3,7,14,0.56)');
+    ctx.save();
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  st.start((t, stage) => {
+    // 1. Deterministic absolute-time rig sync.
+    model.setTime(t);
+    // 2. Continuous camera keyframes adapt to the active aspect.
+    updateCamera(t, stage);
+    // 3. Render the physical Three.js world onto the ExplainerStage canvas.
+    world.renderToStage(
+      { ctx: stage.ctx, width: stage.W, height: stage.H },
+      { bgTop: '#050A12', bgBottom: '#0D1B2E' }
+    );
+    // 4. Project the posed GLB Box3 into readcheck obstacles for this frame.
+    model.registerBounds(stage, camera, { label: 'orbital-relay.glb', padding: 10 });
+    // 5. 2D atmosphere + typography (registered automatically with readcheck).
+    drawVignette(stage);
+    drawBeatCopy(t, stage);
+  });
+</script>
+</body>
+</html>

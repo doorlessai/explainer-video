@@ -426,6 +426,51 @@ window.EXPLAINER_GALLERY_DATA = {
             "Gilded summit arch",
             "Sunlit cloud deck"
           ]
+        },
+        {
+          "id": "glb-3d-showcase",
+          "station": "01-product-launch",
+          "stationTitleEn": "Product & App Showcases",
+          "stationTitleZh": "产品揭幕与独立开发",
+          "order": 133,
+          "titleEn": "GLB Model Showcase",
+          "titleZh": "外部 GLB 三维模型展台",
+          "taglineEn": "Drop a rigged .glb asset into a lit dark studio. The loader auto-normalizes it, scrubs its embedded animation track deterministically, and projects its Box3 bounds into readcheck so typography stays clear.",
+          "taglineZh": "把带骨骼动画的 .glb 模型直接放入暗色摄影棚：自动归一化尺寸与落地点、按绝对时间轴确定性播放内嵌动画，并将屏幕空间包围盒接入 readcheck 避免文字遮挡。",
+          "palette": [
+            "#070D18",
+            "#46C2FF",
+            "#9FB7CE",
+            "#D98B4A",
+            "#EAF4FF"
+          ],
+          "bgm": "cyber_grid",
+          "bestForEn": [
+            "Custom Blender or open-source .glb product showcases",
+            "Mechanical cutaways and sci-fi hardware launches",
+            "Demos that need deterministic rigged animation capture"
+          ],
+          "bestForZh": [
+            "Blender 或开源库导出的自定义 .glb 模型展示",
+            "机械结构与科幻硬件产品发布片",
+            "需要确定性骨骼动画逐帧渲染的三维演示"
+          ],
+          "demoTitleEn": "Orbital Relay · Deterministic GLB Stage",
+          "demoTitleZh": "轨道中继站 · 确定性 GLB 三维展台",
+          "duration": 16,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "GLTFLoader + DRACOLoader wrapper",
+            "Auto-normalized Box3 stage fit",
+            "THREE.AnimationMixer absolute-time scrub",
+            "Readcheck 3D obstacle projection",
+            "Physical World · noir-maquette"
+          ],
+          "featured": true,
+          "featuredRank": 13
         }
       ]
     },
@@ -14406,6 +14451,53 @@ window.EXPLAINER_GALLERY_DATA = {
         }
       ],
       "styleMd": "# Sports telestrator · Positional Play\n\n**24 seconds · 30 fps · 1920×1080 or 1080×1920 · minimal_pad**\n\nCan a winger create a goal without touching the ball? Follow navy seven. The winger\npulls crimson five away from the middle, giving ten a clear pass to nine. Keep the\nsame shirt numbers, attacking direction and pitch landmarks throughout the move.\n\n## Reference and artwork\n\nThe supplied cover for [What is Positional Play?](https://www.youtube.com/watch?v=dhmCwI5vAlE)\nby **@Tifo** sets the opening composition. The demo redraws its illustrated coach,\nmint sky, distant training ground and yellow sign in paths. The black bands outside\nthe thumbnail's active picture are omitted. The tactical play and camera blocking\nare original to this demo. [DK FALCON](https://www.youtube.com/watch?v=nAsLa3wWypQ)\nis the secondary reference for diagram-led storytelling. The supplied observations\nand their collection dates live in `style.json` under `benchmarkChannel` and `darkHorses`.\n\n- **Cover** — Shade the face with flat planes of rose, umber and mauve. Reserve\n  the finest ink lines for the eyes, brows and mouth. Keep the collar in deep navy.\n  Move the foreground portrait and distant skyline at different rates.\n- **Type** — Print one short instruction in black on a square-edged yellow\n  strip (`#FFDA59`). Cut the capitals tall and heavy with tight counters. Use\n  stable pitting and broken ink rings. The display alphabet in `letters` contains\n  the glyphs used by this film. Add paths for any new characters before changing copy.\n- **Pitch** — Mown emerald (`#2BCE7D`) with deep green shadow (`#128455`),\n  warm white chalk (`#FFFEF2`) and diagonal roof shade. The camera should still\n  reveal the ball and the pressure on it when the title is covered.\n- **Players** — Navy attacks, crimson (`#ED3651`) defends. Use cream rims,\n  shaded sidewalls and a short cast shadow. Keep numbers upright. Give the\n  black-and-white ball a separate shadow so its height reads during the finish.\n- **Pen** — Dashed lime (`#F5FF40`) follows the runner. Dashed crimson follows\n  the marker. Solid lime carries the pass. A translucent wedge shows the lane,\n  even while five is still blocking it. The freeze darkens the grass and lights\n  the relevant players one at a time.\n\n## Shot list\n\n| Time | Frame | Action and sound |\n| --- | --- | --- |\n| 0–3.2 s | Positional Play | Open on the complete illustrated cover. A stamp lands as the type settles. |\n| 3.2–7.2 s | Hold the width | Track the ten players towards goal. Circle seven, then draw the blocked pass from ten towards five. |\n| 7.2–11.4 s | Draw the marker | Shutter cut to a tight four-player freeze. Trace seven's run, five's response and the space behind five. |\n| 11.4–15.6 s | Open the lane | Restore the wide shot. Seven leads, five follows and ten releases the ball at 14.4 s. |\n| 15.6–20.4 s | The finish | Drop behind nine towards the stand. The keeper steps forward. Strike at 17.2 s, flex the net at 18.15 s and lift the crowd on the chime. |\n| 20.4–24 s | The decoy run | Cut overhead and replay the same move. Leave both dashed routes visible and return the light to seven. |\n\nThe stage carries the narration, phrase cues and Foley events. The visible copy\nis the cover, the shot instructions and the shirt numbers. Keep additional\nscoreboards, analytics cards and chapter rails out of the picture.\n\n## Camera and layout\n\nThe local Three.js perspective camera projects a metre-based pitch. Positive X\npoints at goal, Y is height and Z spans the width. The Canvas pass inks projected\ngeometry, including the net strands and seating. Use the same camera for the\nchalk, players, pen and ball. The focus distance follows the vertical span in\n`rig`. The shot clock drives motion, including crowd response and net recoil.\n\n- **Landscape** — Set the portrait on the left, centre the title over the right\n  two thirds and attack to the right. Anchor later signs to the left safe inset.\n- **Portrait** — Stack the two title lines above the portrait. Rotate the board\n  so play travels upfield and centre the signs across the top. Recompose the\n  finishing shot behind the striker in both formats.\n- **Readability** — Register each outlined word block using its actual print\n  rectangle in `st.frameTexts`. Use `st.drawText` for every shirt number.\n  Check the ball against nine as the pass arrives, the arrowheads near the\n  touchline and the title clearance above the coach. Inspect the final pose\n  as well as the cuts. The same seek must reproduce the same image.\n",
+      "hasCard": true
+    },
+    {
+      "id": "glb-3d-showcase",
+      "station": "01-product-launch",
+      "stationTitleEn": "Product & App Showcases",
+      "stationTitleZh": "产品揭幕与独立开发",
+      "order": 133,
+      "titleEn": "GLB Model Showcase",
+      "titleZh": "外部 GLB 三维模型展台",
+      "taglineEn": "Drop a rigged .glb asset into a lit dark studio. The loader auto-normalizes it, scrubs its embedded animation track deterministically, and projects its Box3 bounds into readcheck so typography stays clear.",
+      "taglineZh": "把带骨骼动画的 .glb 模型直接放入暗色摄影棚：自动归一化尺寸与落地点、按绝对时间轴确定性播放内嵌动画，并将屏幕空间包围盒接入 readcheck 避免文字遮挡。",
+      "palette": [
+        "#070D18",
+        "#46C2FF",
+        "#9FB7CE",
+        "#D98B4A",
+        "#EAF4FF"
+      ],
+      "bgm": "cyber_grid",
+      "bestForEn": [
+        "Custom Blender or open-source .glb product showcases",
+        "Mechanical cutaways and sci-fi hardware launches",
+        "Demos that need deterministic rigged animation capture"
+      ],
+      "bestForZh": [
+        "Blender 或开源库导出的自定义 .glb 模型展示",
+        "机械结构与科幻硬件产品发布片",
+        "需要确定性骨骼动画逐帧渲染的三维演示"
+      ],
+      "demoTitleEn": "Orbital Relay · Deterministic GLB Stage",
+      "demoTitleZh": "轨道中继站 · 确定性 GLB 三维展台",
+      "duration": 16,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "GLTFLoader + DRACOLoader wrapper",
+        "Auto-normalized Box3 stage fit",
+        "THREE.AnimationMixer absolute-time scrub",
+        "Readcheck 3D obstacle projection",
+        "Physical World · noir-maquette"
+      ],
+      "featured": true,
+      "featuredRank": 13,
+      "styleMd": "# GLB Model Showcase · Deterministic External 3D Assets\n\nA rigged, animated `.glb` asset sits on a dark brushed-metal plinth inside a navy studio. Cold overhead light and cyan rim light pick out machined rings, copper pods and three skinned plasma ribbons while the camera arcs around the model.\n\n| Time | Shot |\n| --- | --- |\n| 0–4 s | Low hero push-in reveals the glowing core on its plinth. Headline introduces dropping in a `.glb`. |\n| 4–8 s | Orbit sweeps past the outer gyroscope rings and skinned ribbons. Copy explains deterministic mixer scrubbing. |\n| 8–12 s | Elevated angle frames the orbiting pods while text explains Box3 obstacle projection into readcheck. |\n| 12–16 s | Pull back to the full display as the headline closes on dual-aspect delivery. |\n\n## Asset License & Provenance\n\n`demo/assets/orbital-relay.glb` is an original sample asset created for this repository by its maintainers and is distributed under the repository's MIT license. Its embedded glTF metadata identifies only a procedural export generated with `THREE.GLTFExporter r170`; it is not sourced from any third-party model library or marketplace.\n\n## Asset Drop-In Convention\n\n1. Put your `.glb` (glTF 2.0 binary; Draco compression supported) under `demo/assets/`.\n2. Load it with `loadGLB(\"./assets/model.glb\", { targetSize: 4.1, anchor: \"bottom\" })` from `/core/runtime/glb-loader.js`.\n3. Add `model.root` to the Three.js scene. The helper auto-scales the longest axis, centers X/Z, grounds the model at `y = 0`, applies shadow/PBR defaults, and decodes embedded clips.\n4. Inside `stage.start((t, st) => { ... })` call `model.setTime(t)` before rendering so rigged/keyframed animation is a pure function of `t`.\n5. After updating the camera, call `model.registerBounds(st, camera, { label: \"model.glb\" })` so `readcheck` flags any 2D label overlapping the projected 3D bounds.\n\nThe demo owns a continuous 5-key camera rig, a procedural starfield and studio lights, and a persistent dark studio environment. Text lives in the left column on 16:9 and in top/bottom bands on 9:16, leaving the projected model bounds clear on every sampled frame.\n",
       "hasCard": true
     }
   ]

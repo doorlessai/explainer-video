@@ -47,6 +47,7 @@ export class ExplainerStage {
     this.currentTime = 0;
     this.playing = !this.captureMode;
     this.frameTexts = [];
+    this.frameObstacles = [];
     this.renderCallback = null;
     this._rafId = null;
     this._lastWallMs = null;
@@ -209,8 +210,42 @@ export class ExplainerStage {
         height: this.H,
         safe: this.safe,
         texts: allTexts,
+        obstacles: this.frameObstacles.slice(),
       };
     };
+  }
+
+  /**
+   * Registers a screen-space obstacle (for example a projected 3D/GLB mesh Box3) that
+   * readcheck uses to flag 2D text/label collisions. Cleared automatically every seekTo(t).
+   */
+  registerObstacleRect(rectOrX0, y0, x1, y1, opts = {}) {
+    let rec;
+    if (rectOrX0 && typeof rectOrX0 === "object") {
+      rec = { ...rectOrX0 };
+    } else {
+      rec = { x0: rectOrX0, y0, x1, y1, ...opts };
+    }
+    if (![rec.x0, rec.y0, rec.x1, rec.y1].every(Number.isFinite)) {
+      throw new TypeError("registerObstacleRect requires finite x0, y0, x1, y1 coordinates");
+    }
+    const xMin = Math.min(rec.x0, rec.x1);
+    const xMax = Math.max(rec.x0, rec.x1);
+    const yMin = Math.min(rec.y0, rec.y1);
+    const yMax = Math.max(rec.y0, rec.y1);
+    const record = {
+      ...rec,
+      x0: xMin,
+      y0: yMin,
+      x1: xMax,
+      y1: yMax,
+      role: rec.role || "3d-object",
+      label: rec.label || "",
+      alpha: rec.alpha ?? 1,
+      avoid: rec.avoid !== false,
+    };
+    this.frameObstacles.push(record);
+    return record;
   }
 
   /**
@@ -577,6 +612,7 @@ export class ExplainerStage {
   seekTo(t) {
     this.currentTime = clamp(t, 0, this.meta.duration);
     this.frameTexts = [];
+    this.frameObstacles = [];
     this.ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.ctx.clearRect(0, 0, this.W, this.H);
 

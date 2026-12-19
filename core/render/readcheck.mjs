@@ -28,11 +28,14 @@ function overlapMetrics(a, b) {
   return inter / Math.min(areaA, areaB);
 }
 
+export const OBSTACLE_OVERLAP_THRESHOLD = 0.25;
+
 export async function runReadcheck({
   target,
   aspects = ["16:9", "9:16"],
   samples = 8,
   browserInstance = null,
+  obstacleOverlapThreshold = OBSTACLE_OVERLAP_THRESHOLD,
 } = {}) {
   const resolved = resolveTargetUrl(target, "", REPO_ROOT);
   const srv = await startStaticServer({ rootDir: REPO_ROOT, extraMount: resolved.extraMount });
@@ -95,6 +98,29 @@ export async function runReadcheck({
             if (ratio > 0.32) {
               issues.push(
                 `[t=${t}s ${aspect}] Text collision (${Math.round(ratio * 100)}%): "${ta.text.slice(0, 24)}" overlaps "${tb.text.slice(0, 24)}"`
+              );
+            }
+          }
+        }
+
+        // 3D/GLB and other registered screen-space obstacles: flag text that strays into them.
+        const obstacles = Array.isArray(snap.obstacles) ? snap.obstacles : [];
+        for (const box of snap.texts) {
+          if (box.alpha < 0.55) continue;
+          const textArea = Math.max(1, (box.x1 - box.x0) * (box.y1 - box.y0));
+          for (const ob of obstacles) {
+            if (ob.avoid === false || (ob.alpha ?? 1) < 0.25) continue;
+            const ix0 = Math.max(box.x0, ob.x0);
+            const iy0 = Math.max(box.y0, ob.y0);
+            const ix1 = Math.min(box.x1, ob.x1);
+            const iy1 = Math.min(box.y1, ob.y1);
+            const inter = Math.max(0, ix1 - ix0) * Math.max(0, iy1 - iy0);
+            if (inter <= 0) continue;
+            const ratio = inter / textArea;
+            if (ratio > obstacleOverlapThreshold) {
+              const label = ob.label ? ` "${ob.label}"` : "";
+              issues.push(
+                `[t=${t}s ${aspect}] Text overlaps 3D obstacle${label} (${Math.round(ratio * 100)}%): "${box.text.slice(0, 32)}"`
               );
             }
           }
