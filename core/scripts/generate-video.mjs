@@ -14,6 +14,7 @@
  * Usage:
  *   node core/scripts/generate-video.mjs "quantum computing" --out out/quantum.mp4 --aspect 16:9
  *   node core/scripts/generate-video.mjs "quantum computing" --aspect both
+ *   node core/scripts/generate-video.mjs "my topic" --script "Your full narration text here..." --out out/my.mp4
  */
 
 import fs from "node:fs";
@@ -33,23 +34,101 @@ function sanitizeSlug(str) {
     .replace(/^-+|-+$/, "") || "video";
 }
 
-export async function generateVideo(topic, { aspect = "16:9", outMp4 = null, skipQa = false, withVoice = true, useLlm = false, upload = false, uploadTitle = null, uploadDescription = null, uploadTags = [], uploadPrivacy = "private" } = {}) {
+/*----------------------------------------------------------------------
+  Build a 6-act script object from a user-supplied narration text.
+  Splits the text into sentences and distributes them across 6 acts.
+----------------------------------------------------------------------*/
+function splitSentences(text) {
+  return String(text || "")
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function buildScriptFromText(topic, text, { actSeconds = 4 } = {}) {
+  const topicCap = topic.charAt(0).toUpperCase() + topic.slice(1);
+  const sentences = splitSentences(text);
+  if (sentences.length === 0) sentences.push(`${topicCap} is worth your attention.`);
+
+  const actTitles = [
+    { id: "hook", title: "Hook" },
+    { id: "what-it-is", title: "What it is" },
+    { id: "how-it-works", title: "How it works" },
+    { id: "why-it-matters", title: "Why it matters" },
+    { id: "proof", title: "The proof" },
+    { id: "takeaway", title: "Takeaway" },
+  ];
+
+  const acts = actTitles.map((act, i) => {
+    const start = Math.floor((i * sentences.length) / 6);
+    const end = Math.floor(((i + 1) * sentences.length) / 6);
+    const actSentences = sentences.slice(start, end).filter(Boolean);
+    const narration = actSentences.length ? actSentences.join(" ") : `${topicCap} is worth your attention.`;
+    return { id: act.id, title: act.title, narration };
+  });
+
+  const duration = actSeconds * acts.length;
+  const captions = acts.map((a, i) => ({
+    start: i * actSeconds + 0.3,
+    end: (i + 1) * actSeconds - 0.3,
+    text: a.narration,
+  }));
+
+  const narration = acts.map((a) => a.narration).join(" ");
+  const summary = `${topicCap} — ${acts[0].narration}. ${acts[acts.length - 1].narration}.`;
+
+  return {
+    topic: topicCap,
+    keywords: [topic.toLowerCase()],
+    duration,
+    actSeconds,
+    narration,
+    summary,
+    acts,
+    captions,
+    events: [
+      [0.15, "sub_drop"],
+      [1.0, "whoosh"],
+      [actSeconds + 0.2, "chime"],
+      [actSeconds * 2 + 0.2, "pop"],
+      [actSeconds * 3 + 0.2, "riser"],
+      [actSeconds * 4 + 0.2, "click"],
+      [actSeconds * 5 + 0.2, "chime"],
+      [duration - 0.3, "sub_drop"],
+    ].map(([t, sfx]) => ({ t, sfx })),
+    research: null,
+    generatedAt: new Date().toISOString(),
+    manualScript: true,
+  };
+}
+
+export async function generateVideo(topic, { aspect = "16:9", outMp4 = null, skipQa = false, withVoice = true, useLlm = false, upload = false, uploadTitle = null, uploadDescription = null, uploadTags = [], uploadPrivacy = "private", script: manualScript = null } = {}) {
   if (!topic || !topic.trim()) {
     throw new Error("generate-video: a topic is required (e.g. 'quantum computing')");
   }
   topic = topic.trim();
 
-  // Step 1: research (Reddit + Trends + YouTube, best-effort).
-  console.log(`  ◆ Researching "${topic}" ...`);
-  const research = await researchTopic(topic);
-  console.log(`     ${research.summary}`);
+  let script;
+  let research = null;
 
-  // Step 2: script generation (local HF LLM or rule-based fallback).
-  console.log(`  ◆ Generating script (6 acts) ${useLlm ? "(local HF LLM)" : "(rule-based)"} ...`);
-  const script = useLlm
-    ? await generateScriptLLM(topic, { keywords: research.keywords, research })
-    : generateScript(topic, { keywords: research.keywords, research });
-  console.log(`     ${script.duration}s · ${script.acts.length} acts · ${script.captions.length} captions`);
+  if (manualScript) {
+    // Manual script provided: skip research + generation, use text directly.
+    console.log(`  ◆ Using manual script (${manualScript.split(/\s+/).length} words) ...`);
+    script = buildScriptFromText(topic, manualScript);
+    console.log(`     ${script.duration}s · ${script.acts.length} acts · ${script.captions.length} captions`);
+  } else {
+    // Step 1: research (Reddit + Trends + YouTube, best-effort).
+    console.log(`  ◆ Researching "${topic}" ...`);
+    research = await researchTopic(topic);
+    console.log(`     ${research.summary}`);
+
+    // Step 2: script generation (local HF LLM or rule-based fallback).
+    console.log(`  ◆ Generating script (6 acts) ${useLlm ? "(local HF LLM)" : "(rule-based)"} ...`);
+    script = useLlm
+      ? await generateScriptLLM(topic, { keywords: research.keywords, research })
+      : generateScript(topic, { keywords: research.keywords, research });
+    console.log(`     ${script.duration}s · ${script.acts.length} acts · ${script.captions.length} captions`);
+  }
 
   // Step 3: render via cinematic-explainer topic-parametric scene.
   const style = "cinematic-explainer";
@@ -113,7 +192,19 @@ if (isMain) {
   const uploadTags = uploadTagsFlag ? uploadTagsFlag.split(",").map((t) => t.trim()).filter(Boolean) : [];
   const uploadPrivacy = getOpt("--upload-privacy", "private");
 
-  generateVideo(topic || "explainer topic", { aspect, outMp4, skipQa, withVoice: !noVoice, useLlm, upload: doUpload, uploadTitle, uploadDescription, uploadTags, uploadPrivacy })
+  // Manual script: from --script flag or --script-file path.
+  let manualScript = getOpt("--script", null);
+  const scriptFile = getOpt("--script-file", null);
+  if (scriptFile && !manualScript) {
+    try {
+      manualScript = fs.readFileSync(scriptFile, "utf-8");
+    } catch (e) {
+      console.error(`Could not read script file: ${e.message}`);
+      process.exit(1);
+    }
+  }
+
+  generateVideo(topic || "explainer topic", { aspect, outMp4, skipQa, withVoice: !noVoice, useLlm, upload: doUpload, uploadTitle, uploadDescription, uploadTags, uploadPrivacy, script: manualScript })
     .then(() => process.exit(0))
     .catch((e) => {
       console.error("generate-video error:", e.message);
