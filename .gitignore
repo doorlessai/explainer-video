@@ -10,3 +10,4 @@ renders/
 tmp/
 *.tmp.*
 .env
+.cache/
