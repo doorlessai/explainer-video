@@ -1,25 +1,41 @@
-# YouTube Auto-Post — OAuth Limitation
+# YouTube Auto-Post
 
-## Status: NOT implemented by default
+`generate-video.mjs` supports optional auto-posting of finished videos to YouTube via the
+`--upload` flag. Implementation: `core/scripts/youtube-upload.mjs` (uses `googleapis`,
+YouTube Data API v3, OAuth 2.0 refresh token).
 
-`generate-video.mjs` does **not** auto-post finished videos to YouTube. Auto-posting requires an OAuth 2.0 user-consent flow:
+## One-time setup
 
-1. Create a Google Cloud Console project and enable the YouTube Data API v3.
-2. Create OAuth 2.0 credentials (Desktop app / Web application) and obtain a `client_id` + `client_secret`.
-3. Run an OAuth consent flow to get a refresh token (user must sign in and grant `https://www.googleapis.com/auth/youtube.upload`).
-4. Store the refresh token locally (never commit it) and call `videos.insert` with `part=status,snippet` + the generated MP4.
+1. Create a Google Cloud Console project, enable **YouTube Data API v3**.
+2. Create **OAuth 2.0 credentials** (Desktop app), copy `client_id` + `client_secret`.
+3. Run the OAuth consent flow (scope `https://www.googleapis.com/auth/youtube.upload`) to obtain a `refresh_token`.
+   - You can use the Google OAuth 2.0 Playground or a small local script.
+4. Set environment variables (never commit these):
+   - `YOUTUBE_CLIENT_ID`
+   - `YOUTUBE_CLIENT_SECRET`
+   - `YOUTUBE_REFRESH_TOKEN`
 
-Because this requires interactive user consent and private credentials that differ per channel, it is intentionally left out of the repo. The repo generates the MP4 locally; uploading is a manual step (YouTube Studio) until you wire in your own OAuth credentials.
+## Usage
 
-## Hook point
+```bash
+# Generate + render + upload (private by default)
+node core/scripts/generate-video.mjs "quantum computing" --use-llm --upload --upload-privacy private
 
-To add auto-posting, extend `generate-video.mjs` after `buildCompleteFilm` resolves:
-
-```js
-await uploadToYouTube({ videoPath: result.outMp4, title: script.topic, description: script.narration });
+# Upload an already-rendered video
+node core/scripts/youtube-upload.mjs out/quantum-computing-16x9.mp4 \
+  --title "Quantum Computing Explained" \
+  --description "A 24-second explainer about quantum computing." \
+  --tags "quantum,computing,explainer" \
+  --privacy public
 ```
 
-Implement `uploadToYouTube` with the Google `googleapis` `youtube.videos().insert()` resumable upload using your stored OAuth refresh token.
+## What gets uploaded
+
+- `title` — video title (from `--upload-title` or `<topic> — Explainer Video`)
+- `description` — from `--upload-description` or script summary + repo link
+- `tags` — comma-separated via `--upload-tags`
+- `privacyStatus` — via `--upload-privacy` (`private`, `public`, or `unlisted`; default `private`)
+- `categoryId` — `22` (People & Blogs)
 
 ## Known crawl limitations (research step)
 
@@ -28,3 +44,8 @@ Implement `uploadToYouTube` with the Google `googleapis` `youtube.videos().inser
 - **YouTube** search-results HTML (`ytInitialData`) works and extracts `videoId`/`title`/`channel` for reference videos.
 
 All research sources are wrapped in try/catch; the pipeline never fails when a source is blocked.
+
+## Without credentials
+
+If `YOUTUBE_CLIENT_ID` / `YOUTUBE_CLIENT_SECRET` / `YOUTUBE_REFRESH_TOKEN` are not set, `--upload` is a no-op
+(the video is still rendered locally; upload is skipped with a warning). Upload manually via YouTube Studio.

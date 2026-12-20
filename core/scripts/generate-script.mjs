@@ -23,6 +23,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRng } from "../runtime/motion.js";
+import { generateText } from "../llm/local-llm.mjs";
 
 /*----------------------------------------------------------------------
   Deterministic string -> number seed (stable across runs/platforms).
@@ -211,6 +212,97 @@ export function generateScript(topic, { keywords = [], research = null, actSecon
 }
 
 /*----------------------------------------------------------------------
+  LLM-based script generation (local Hugging Face model, zero API cost).
+  Falls back to the deterministic rule-based generator if the model is
+  unavailable or its output cannot be parsed.
+----------------------------------------------------------------------*/
+
+function splitSentences(text) {
+  return String(text || "")
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export async function generateScriptLLM(topic, { keywords = [], research = null, actSeconds = 4 } = {}) {
+  const topicCap = sentenceCase(String(topic || "this topic").trim());
+  const kw = Array.isArray(keywords) ? keywords.filter(Boolean) : [];
+  const kwStr = kw.length ? kw.join(", ") : "none";
+
+  // Completion-style prompt: the base LM continues from a partial script.
+  const prompt = `Explainer video script about ${topicCap}. Keywords: ${kwStr}.
+
+The topic ${topicCap} matters because`;
+
+  const llmText = await generateText(prompt, { maxNewTokens: 300, temperature: 0.8 });
+  if (!llmText) {
+    return generateScript(topic, { keywords, research, actSeconds, useLlm: false });
+  }
+
+  // The model returns prompt + continuation. Strip the prompt prefix.
+  let body = llmText;
+  if (body.startsWith(prompt)) body = body.slice(prompt.length);
+  body = body.trim();
+
+  const sentences = splitSentences(body);
+  if (sentences.length < 3) {
+    return generateScript(topic, { keywords, research, actSeconds, useLlm: false });
+  }
+
+  // Distribute sentences across 6 acts deterministically.
+  const actTitles = [
+    { id: "hook", title: "Hook" },
+    { id: "what-it-is", title: "What it is" },
+    { id: "how-it-works", title: "How it works" },
+    { id: "why-it-matters", title: "Why it matters" },
+    { id: "proof", title: "The proof" },
+    { id: "takeaway", title: "Takeaway" },
+  ];
+
+  const acts = actTitles.map((act, i) => {
+    const start = Math.floor((i * sentences.length) / 6);
+    const end = Math.floor(((i + 1) * sentences.length) / 6);
+    const actSentences = sentences.slice(start, end).filter(Boolean);
+    const narration = actSentences.length ? actSentences.join(" ") : `${topicCap} is worth your attention.`;
+    return { id: act.id, title: act.title, narration };
+  });
+
+  const duration = actSeconds * acts.length;
+  const captions = acts.map((a, i) => ({
+    start: i * actSeconds + 0.3,
+    end: (i + 1) * actSeconds - 0.3,
+    text: a.narration,
+  }));
+
+  const narration = acts.map((a) => a.narration).join(" ");
+  const summary = `${topicCap} — ${acts[0].narration}. ${acts[acts.length - 1].narration}.`;
+
+  return {
+    topic: topicCap,
+    keywords: kw,
+    duration,
+    actSeconds,
+    narration,
+    summary,
+    acts,
+    captions,
+    events: [
+      [0.15, "sub_drop"],
+      [1.0, "whoosh"],
+      [actSeconds + 0.2, "chime"],
+      [actSeconds * 2 + 0.2, "pop"],
+      [actSeconds * 3 + 0.2, "riser"],
+      [actSeconds * 4 + 0.2, "click"],
+      [actSeconds * 5 + 0.2, "chime"],
+      [duration - 0.3, "sub_drop"],
+    ].map(([t, sfx]) => ({ t, sfx })),
+    research,
+    generatedAt: new Date().toISOString(),
+    llmGenerated: true,
+  };
+}
+
+/*----------------------------------------------------------------------
   CLI wrapper.
 ----------------------------------------------------------------------*/
 const isMain = process.argv[1] && path.basename(process.argv[1]) === "generate-script.mjs";
@@ -228,6 +320,12 @@ if (isMain) {
       console.error("Could not read research file:", e.message);
     }
   }
-  const script = generateScript(topic || "explainer topic", { keywords, research });
-  console.log(JSON.stringify(script, null, 2));
+  const useLlm = args.includes("--use-llm");
+  if (useLlm) {
+    const script = await generateScriptLLM(topic || "explainer topic", { keywords, research });
+    console.log(JSON.stringify(script, null, 2));
+  } else {
+    const script = generateScript(topic || "explainer topic", { keywords, research });
+    console.log(JSON.stringify(script, null, 2));
+  }
 }
