@@ -1,6 +1,6 @@
 # Style Index · 100+ YouTube 3D & Animation Styles and Developer 3D Launches
 
-> **132 deterministic templates across 8 categories**. Render **16:9 YouTube** and **9:16 Shorts** in pure code at **$0 AI generation cost**. Generated from `styles/*/style.json`.
+> **134 deterministic templates across 8 categories**. Render **16:9 YouTube** and **9:16 Shorts** in pure code at **$0 AI generation cost**. Generated from `styles/*/style.json`.
 
 ## 01 · Product & App Showcases (产品揭幕与独立开发)
 
@@ -173,4 +173,6 @@
 | 130 | [`liquid-glass-manifesto`](liquid-glass-manifesto/STYLE.md) | **Liquid Glass & Serif Manifesto**<br>液态毛玻璃与衬线宣言 | *Clarity · An Optical Mobile* | Design manifestos, Luxury object reveals | `minimal_pad` | - |
 | 131 | [`teded-editorial-cutout`](teded-editorial-cutout/STYLE.md) | **Storybook Paper-Cut Animation**<br>绘本插画与纸艺动画 | *A One-Way Ticket on the Wind* | Natural history, Wordless science stories | `minimal_pad` | @TEDEd (21M) |
 | 132 | [`sports-telestrator`](sports-telestrator/STYLE.md) | **3D Sports Tactical Telestrator**<br>赛场定格战术图解 | *Positional Play* | Football & basketball tactical breakdowns, Competitive strategy & market positioning analogies | `minimal_pad` | @Tifo (1.83M) |
+| 133 | [`cinematic-explainer`](cinematic-explainer/STYLE.md) | **Cinematic Topic Explainer**<br>电影感任意主题科普 | *What Is Quantum Computing?* | Explainer videos on any topic, YouTube documentary intros and outros | `docu_drone` | - |
+| 134 | [`cinematic-orbit`](cinematic-orbit/STYLE.md) | **Cinematic Orbit Explainer**<br>电影感环绕科普 | *What Is Quantum Computing?* | Explainer videos on any topic, YouTube documentary intros and outros | `docu_drone` | - |
 

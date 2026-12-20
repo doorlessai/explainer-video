@@ -1,0 +1,46 @@
+{
+  "id": "cinematic-explainer",
+  "station": "08-creative-brand",
+  "stationTitleEn": "Cinematic Essays & Visual Craft",
+  "stationTitleZh": "电影感视觉随笔与先锋美学",
+  "order": 133,
+  "titleEn": "Cinematic Topic Explainer",
+  "titleZh": "电影感任意主题科普",
+  "taglineEn": "Generate a cinematic explainer video on any topic in pure Three.js + Canvas 2D code, topic-driven via URL param.",
+  "taglineZh": "用纯 Three.js + Canvas 2D 代码，通过 URL 参数生成任意主题的电影感科普视频。",
+  "palette": [
+    "#030509",
+    "#0b1120",
+    "#22d3ee",
+    "#fbbf24",
+    "#ffffff"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Explainer videos on any topic",
+    "YouTube documentary intros and outros",
+    "Faceless channel cinematic openers",
+    "Product / concept reveal trailers"
+  ],
+  "bestForZh": [
+    "任意主题科普视频",
+    "YouTube 纪录片片头片尾",
+    "无脸频道电影感开场",
+    "产品 / 概念揭幕预告片"
+  ],
+  "demoTitleEn": "What Is Quantum Computing?",
+  "demoTitleZh": "什么是量子计算？",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js cinematic camera",
+    "Deterministic starfield & orbiting satellites",
+    "Canvas 2D registered typography",
+    "Dual-aspect 16:9 / 9:16",
+    "topic URL parameter"
+  ],
+  "darkHorses": []
+}

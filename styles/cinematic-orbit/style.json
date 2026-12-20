@@ -1,0 +1,44 @@
+{
+  "id": "cinematic-orbit",
+  "station": "08-creative-brand",
+  "stationTitleEn": "Cinematic Essays & Visual Craft",
+  "stationTitleZh": "电影感视觉随笔与先锋美学",
+  "order": 134,
+  "titleEn": "Cinematic Orbit Explainer",
+  "titleZh": "电影感环绕科普",
+  "taglineEn": "Topic-driven cinematic explainer: camera orbits a deterministic Three.js constellation built from the topic string.",
+  "taglineZh": "主题驱动的电影感科普：摄像机围绕由主题字符串构建的确定性 Three.js 星座环绕。",
+  "palette": [
+    "#020408",
+    "#0b1120",
+    "#22d3ee",
+    "#fbbf24",
+    "#ffffff"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Explainer videos on any topic",
+    "YouTube documentary intros and outros",
+    "Faceless channel cinematic openers"
+  ],
+  "bestForZh": [
+    "任意主题科普视频",
+    "YouTube 纪录片片头片尾",
+    "无脸频道电影感开场"
+  ],
+  "demoTitleEn": "What Is Quantum Computing?",
+  "demoTitleZh": "什么是量子计算？",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js orbiting camera",
+    "Deterministic topic-seeded constellation",
+    "Canvas 2D registered typography",
+    "Dual-aspect 16:9 / 9:16",
+    "topic URL parameter"
+  ],
+  "darkHorses": []
+}

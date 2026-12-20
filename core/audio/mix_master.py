@@ -15,7 +15,6 @@ import subprocess
 import tempfile
 import wave
 import numpy as np
-from scipy import signal
 from synth_audio import SR, synth_bgm, synth_sfx, write_wav_stereo
 
 

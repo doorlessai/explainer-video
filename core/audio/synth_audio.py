@@ -10,10 +10,70 @@ import json
 import math
 import os
 import wave
+import math
 import numpy as np
-from scipy import signal
 
 SR = 48000
+
+
+def _rbj_lowpass(fc: float, order: int = 2, q: float = 1.0 / math.sqrt(2.0)):
+    """Butterworth-ish lowpass coefficients via RBJ cookbook (order 1 or 2)."""
+    if order == 1:
+        x = math.exp(-2.0 * math.pi * fc / SR)
+        return np.array([1.0 - x]), np.array([1.0, -x])
+    w0 = 2.0 * math.pi * fc / SR
+    alpha = math.sin(w0) / (2.0 * q)
+    c = math.cos(w0)
+    b = np.array([(1.0 - c) / 2.0, 1.0 - c, (1.0 - c) / 2.0])
+    a = np.array([1.0 + alpha, -2.0 * c, 1.0 - alpha])
+    return b / a[0], a / a[0]
+
+
+def _rbj_highpass(fc: float, order: int = 2, q: float = 1.0 / math.sqrt(2.0)):
+    if order == 1:
+        x = math.exp(-2.0 * math.pi * fc / SR)
+        return np.array([(1.0 + x) / 2.0, -(1.0 + x) / 2.0]), np.array([1.0, -x])
+    w0 = 2.0 * math.pi * fc / SR
+    alpha = math.sin(w0) / (2.0 * q)
+    c = math.cos(w0)
+    b = np.array([(1.0 + c) / 2.0, -(1.0 + c), (1.0 + c) / 2.0])
+    a = np.array([1.0 + alpha, -2.0 * c, 1.0 - alpha])
+    return b / a[0], a / a[0]
+
+
+def _bandpass(fc_lo: float, fc_hi: float, order: int = 2):
+    """Bandpass by cascading a lowpass (fc_hi) and highpass (fc_lo)."""
+    hi_order = max(1, order // 2)
+    lo_order = order - hi_order
+    b, a = np.array([1.0]), np.array([1.0])
+    if hi_order:
+        b2, a2 = _rbj_lowpass(fc_hi, hi_order)
+        b, a = np.convolve(b, b2), np.convolve(a, a2)
+    if lo_order:
+        b2, a2 = _rbj_highpass(fc_lo, lo_order)
+        b, a = np.convolve(b, b2), np.convolve(a, a2)
+    return b, a
+
+
+def lfilter(b: np.ndarray, a: np.ndarray, x: np.ndarray) -> np.ndarray:
+    """Direct-form II transposed IIR filter (scipy.signal.lfilter compatible)."""
+    x = np.asarray(x, dtype=np.float64).ravel()
+    b = np.asarray(b, dtype=np.float64).ravel()
+    a = np.asarray(a, dtype=np.float64).ravel()
+    a = a / a[0]
+    out = np.empty(x.shape[0], dtype=np.float64)
+    xb = np.zeros(b.shape[0])
+    yb = np.zeros(max(a.shape[0] - 1, 0))
+    for i in range(x.shape[0]):
+        xb[1:] = xb[:-1]
+        xb[0] = x[i]
+        acc = float(b @ xb)
+        if yb.size:
+            acc -= float(a[1:] @ yb)
+        out[i] = acc
+        yb[1:] = yb[:-1]
+        yb[0] = acc
+    return out
 
 
 def soft_clip(x: np.ndarray, drive: float = 1.0) -> np.ndarray:
@@ -62,8 +122,8 @@ def synth_sfx(kind: str, seed: int = 42, pan: float = 0.0) -> np.ndarray:
         dur = 0.36
         n = int(dur * SR)
         noise = rng.standard_normal(n)
-        b, a = signal.butter(3, [220 / (SR / 2), 2600 / (SR / 2)], btype="band")
-        swept = signal.lfilter(b, a, noise)
+        b, a = _bandpass(220.0, 2600.0, 3)
+        swept = lfilter(b, a, noise)
         t = np.linspace(0, 1, n)
         env = np.sin(np.pi * t) ** 1.8
         # Subtle stereo motion
@@ -92,8 +152,8 @@ def synth_sfx(kind: str, seed: int = 42, pan: float = 0.0) -> np.ndarray:
         n = int(dur * SR)
         t = np.arange(n) / SR
         burst = rng.standard_normal(n) * np.exp(-t * 170)
-        b, a = signal.butter(2, [900 / (SR / 2), 5500 / (SR / 2)], btype="band")
-        sig = signal.lfilter(b, a, burst) + np.sin(2 * np.pi * 920 * t) * np.exp(-t * 140) * 0.3
+        b, a = _bandpass(900.0, 5500.0, 2)
+        sig = lfilter(b, a, burst) + np.sin(2 * np.pi * 920 * t) * np.exp(-t * 140) * 0.3
         return stereo_pan(sig * 0.32, pan)
 
     if k in ("marker", "highlighter"):
@@ -101,8 +161,8 @@ def synth_sfx(kind: str, seed: int = 42, pan: float = 0.0) -> np.ndarray:
         n = int(dur * SR)
         t = np.linspace(0, 1, n)
         noise = rng.standard_normal(n)
-        b, a = signal.butter(2, [1600 / (SR / 2), 6200 / (SR / 2)], btype="band")
-        felt = signal.lfilter(b, a, noise) * (np.sin(np.pi * t) ** 0.7)
+        b, a = _bandpass(1600.0, 6200.0, 2)
+        felt = lfilter(b, a, noise) * (np.sin(np.pi * t) ** 0.7)
         return stereo_pan(felt * 0.18, pan)
 
     if k == "riser":
@@ -112,8 +172,8 @@ def synth_sfx(kind: str, seed: int = 42, pan: float = 0.0) -> np.ndarray:
         freq = 140 * (4.2 ** (t ** 1.7))
         phase = 2 * np.pi * np.cumsum(freq) / SR
         noise = rng.standard_normal(n)
-        b, a = signal.butter(2, [400 / (SR / 2), 4500 / (SR / 2)], btype="band")
-        shimmer = signal.lfilter(b, a, noise) * (t ** 2.2) * 0.35
+        b, a = _bandpass(400.0, 4500.0, 2)
+        shimmer = lfilter(b, a, noise) * (t ** 2.2) * 0.35
         sig = (np.sin(phase) * 0.55 + shimmer) * (t ** 1.6) * np.linspace(1.0, 0.0, n) ** 0.12
         return stereo_pan(sig * 0.32, pan)
 
@@ -150,8 +210,8 @@ def synth_sfx(kind: str, seed: int = 42, pan: float = 0.0) -> np.ndarray:
         n = int(dur * SR)
         t = np.linspace(0, 1, n)
         noise = rng.standard_normal(n)
-        b, a = signal.butter(2, [1200 / (SR / 2), 7500 / (SR / 2)], btype="band")
-        crisp = signal.lfilter(b, a, noise) * np.exp(-((t - 0.22) ** 2) / 0.035)
+        b, a = _bandpass(1200.0, 7500.0, 2)
+        crisp = lfilter(b, a, noise) * np.exp(-((t - 0.22) ** 2) / 0.035)
         return stereo_pan(crisp * 0.26, pan)
 
     if k == "data_tick":
@@ -246,9 +306,9 @@ def synth_bgm(style: str, duration: float, seed: int = 7) -> np.ndarray:
         right[start : start + bar_n] += pad_r * env
 
     # Warm lowpass filter so BGM never clashes with narrator voice frequencies
-    b, a = signal.butter(2, 2200 / (SR / 2), btype="low")
-    left = signal.lfilter(b, a, left[:total_n])
-    right = signal.lfilter(b, a, right[:total_n])
+    b, a = _rbj_lowpass(2200.0, 2)
+    left = lfilter(b, a, left[:total_n])
+    right = lfilter(b, a, right[:total_n])
 
     # Smooth fade-in and fade-out
     fade_in = min(int(0.6 * SR), total_n // 4)

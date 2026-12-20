@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cinematic Explainer · {{topic}}</title>
+  <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<script type="module">
+  import * as THREE from "three";
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, smoothstep, Easing, createRng, noise2D, withAlpha } from "/core/runtime/motion.js";
+
+  /*----------------------------------------------------------------------
+    Topic-parametric cinematic explainer.
+    Pass ?topic=Any+Topic (and optional ?subtitle=) in the URL to generate
+    an explainer on any topic in pure Three.js + Canvas 2D code ($0 cost).
+  ----------------------------------------------------------------------*/
+  const params = new URLSearchParams(location.search);
+  let TOPIC = (params.get("topic") || "The Explainer Video").trim();
+  const SUBTITLE = (params.get("subtitle") || "A cinematic Three.js explainer").trim();
+  let DUR = 24;
+
+  // Optional script override: pass ?script=<base64 json> from the generate-video orchestrator.
+  // When provided, the generated narration/captions/events drive the scene instead of topic defaults.
+  // When provided, the generated narration/captions/events drive the scene instead of topic defaults.
+  let SCRIPT = null;
+  try {
+    const scriptParam = params.get("script");
+    if (scriptParam) {
+      SCRIPT = JSON.parse(decodeURIComponent(scriptParam));
+      if (SCRIPT.topic) TOPIC = SCRIPT.topic;
+      if (SCRIPT.duration) DUR = Number(SCRIPT.duration);
+    }
+  } catch (e) {
+    // ignore malformed script param; fall back to topic defaults
+  }
+  const DUR_ACT = DUR / 6;
+
+  const acts = SCRIPT && SCRIPT.acts ? SCRIPT.acts : [
+    { id: "hook", title: "Hook", narration: `Is ${TOPIC} worth your attention?` },
+    { id: "what-it-is", title: "What it is", narration: `${TOPIC} explained in plain terms.` },
+    { id: "how-it-works", title: "How it works", narration: `The mechanism behind ${TOPIC}.` },
+    { id: "why-it-matters", title: "Why it matters", narration: `${TOPIC} changes the outcome.` },
+    { id: "proof", title: "The proof", narration: `Real results with ${TOPIC}.` },
+    { id: "takeaway", title: "Takeaway", narration: `Remember: ${TOPIC}.` },
+  ];
+
+  const chapters = acts.map((a, i) => ({
+    start: i * DUR_ACT,
+    end: (i + 1) * DUR_ACT,
+    title: a.title,
+    text: a.narration,
+  }));
+
+  const captions = SCRIPT && SCRIPT.captions ? SCRIPT.captions : chapters.map((c) => ({ start: c.start + 0.25, end: c.end - 0.25, text: c.text }));
+
+  const events = SCRIPT && SCRIPT.events ? SCRIPT.events : [
+    [0.15, "sub_drop"], [1.0, "whoosh"], [DUR_ACT + 0.2, "chime"], [DUR_ACT * 2 + 0.2, "pop"],
+    [DUR_ACT * 3 + 0.2, "riser"], [DUR_ACT * 4 + 0.2, "click"], [DUR_ACT * 5 + 0.2, "chime"], [DUR - 0.3, "sub_drop"],
+  ].map(([t, sfx]) => ({ t, sfx }));
+
+  const st = new ExplainerStage({
+    id: "cinematic-explainer",
+    title: `Cinematic Explainer — ${TOPIC}`,
+    duration: DUR,
+    fps: 30,
+    bg: "#030509",
+    chapters,
+    captions,
+    events,
+  });
+  st.meta.bgm = "docu_drone";
+  st.meta.narration = SCRIPT && SCRIPT.narration ? SCRIPT.narration : captions.map((c) => c.text).join(" ");
+
+  const g = st.ctx;
+  const { sin, cos, PI, exp } = Math;
+  const W = st.W, H = st.H;
+  const rng = createRng("cinematic-explainer-seed");
+
+  /*----------------------------------------------------------------------
+    Three.js cinematic scene (rendered to canvas each frame).
+  ----------------------------------------------------------------------*/
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x030509);
+  scene.fog = new THREE.FogExp2(0x030509, st.isPortrait ? 0.14 : 0.09);
+
+  const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 120);
+  camera.position.set(0, 3, 14);
+  camera.lookAt(0, 0, 0);
+
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, H, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.25;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  st.glContainer.innerHTML = "";
+  st.glContainer.appendChild(renderer.domElement);
+
+  const hemi = new THREE.HemisphereLight(0x60a5fa, 0x0b1020, 1.0);
+  scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xffffff, 2.4);
+  key.position.set(6, 10, 7);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  scene.add(key);
+  const rim = new THREE.PointLight(0x22d3ee, 3.0, 40);
+  rim.position.set(-7, 3, -6);
+  scene.add(rim);
+  const fill = new THREE.PointLight(0xf472b6, 1.6, 30);
+  fill.position.set(7, -2, 5);
+  scene.add(fill);
+
+  // Deterministic starfield.
+  const starCount = 420;
+  const starGeo = new THREE.BufferGeometry();
+  const starPos = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    starPos[i * 3 + 0] = (rng() - 0.5) * 90;
+    starPos[i * 3 + 1] = (rng() - 0.5) * 40;
+    starPos[i * 3 + 2] = (rng() - 0.5) * 90 - 25;
+  }
+  starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+  const stars = new THREE.Points(
+    starGeo,
+    new THREE.PointsMaterial({ color: 0xffffff, size: 0.09, transparent: true, opacity: 0.75, depthWrite: false })
+  );
+  scene.add(stars);
+
+  // Hero core geometry.
+  const core = new THREE.Group();
+  const coreGeo = new THREE.IcosahedronGeometry(1.15, 1);
+  const coreMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.35, roughness: 0.25, flatShading: true });
+  const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+  coreMesh.castShadow = coreMesh.receiveShadow = true;
+  core.add(coreMesh);
+
+  const ringGeo = new THREE.RingGeometry(1.3, 1.75, 64);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide, transparent: true, opacity: 0.5 });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.rotation.x = Math.PI / 2;
+  core.add(ring);
+
+  const spineGeo = new THREE.CylinderGeometry(0.05, 0.05, 3.2, 12);
+  const spineMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.8, roughness: 0.2 });
+  const spine = new THREE.Mesh(spineGeo, spineMat);
+  spine.position.y = 0;
+  core.add(spine);
+
+  scene.add(core);
+
+  // Orbiting satellites.
+  const satCount = 6;
+  const sats = [];
+  const satGeo = new THREE.IcosahedronGeometry(0.18, 0);
+  const satMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.7, roughness: 0.3 });
+  for (let i = 0; i < satCount; i++) {
+    const m = new THREE.Mesh(satGeo, satMat);
+    m.castShadow = m.receiveShadow = true;
+    const dist = 3.4 + (i % 3) * 1.1;
+    const speed = 0.5 + (i % 4) * 0.25;
+    const off = (i / satCount) * TAU;
+    scene.add(m);
+    sats.push({ mesh: m, dist, speed, off });
+  }
+
+  // Glow sprite.
+  const glowCanvas = document.createElement("canvas");
+  glowCanvas.width = 128; glowCanvas.height = 128;
+  const gc = glowCanvas.getContext("2d");
+  const gg = gc.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gg.addColorStop(0, "rgba(255,255,255,1)");
+  gg.addColorStop(0.22, "rgba(34,211,238,0.55)");
+  gg.addColorStop(1, "rgba(34,211,238,0)");
+  gc.fillStyle = gg; gc.fillRect(0, 0, 128, 128);
+  const glowTex = new THREE.CanvasTexture(glowCanvas);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x22d3ee, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+  glow.scale.setScalar(2.2);
+  core.add(glow);
+
+  const resize = () => renderer.setSize(st.W, st.H, false);
+  st.onResize(resize);
+
+  /*----------------------------------------------------------------------
+    Deterministic render loop: pure function of `t`.
+  ----------------------------------------------------------------------*/
+  st.start((t) => {
+    const act = Math.min(5, Math.floor(t / DUR_ACT));
+    const phase = (t % DUR_ACT) / DUR_ACT;
+    const easeIn = Easing.easeInOutCubic(phase);
+
+    // Cinematic camera: orbit + pull back + per-act framing offset.
+    const radius = 12 + 3 * easeIn + Math.sin(t * 0.5) * 0.6;
+    const theta = t * 0.28 + act * 0.55;
+    const camY = 2.2 + sin(t * 0.6) * 1.1 + act * 0.18;
+    camera.position.set(radius * cos(theta), camY, radius * sin(theta));
+    camera.lookAt(0, 0.6, 0);
+
+    // Core animation.
+    core.rotation.x = t * 0.18;
+    core.rotation.y = t * 0.24;
+    core.scale.setScalar(1 + sin(t * 2.2) * 0.04);
+
+    ring.rotation.z = t * 0.15;
+    ring.material.opacity = 0.45 + sin(t * 1.7) * 0.15;
+
+    // Satellites orbit.
+    sats.forEach((s, i) => {
+      const angle = t * s.speed + s.off;
+      s.mesh.position.set(Math.cos(angle) * s.dist, Math.sin(angle) * 0.7, Math.sin(angle) * s.dist);
+      s.mesh.rotation.set(t * 2, t * 1.3, 0);
+      s.mesh.visible = act === i % 6 || i < act + 1;
+    });
+
+    // Slow starfield drift.
+    stars.rotation.y = t * 0.05;
+
+    // Rim light breathes per act.
+    rim.intensity = 2.6 + sin(t * 1.4 + act) * 0.9;
+
+    renderer.render(scene, camera);
+    g.drawImage(renderer.domElement, 0, 0, W, H);
+
+    /*----------------------------------------------------------------------
+      Canvas 2D cinematic overlay (crisp text, registered for readcheck).
+    ----------------------------------------------------------------------*/
+    const cur = chapters[act];
+    const cx = W / 2;
+    const cy = H / 2 - 60;
+
+    // Topic title (hero).
+    const titleAlpha = clamp(Easing.easeOutCubic(Math.min(1, t / 1.2)), 0, 1);
+    const titleScale = 1 + (1 - easeIn) * 0.35;
+    st.drawText(TOPIC, cx, cy, {
+      size: st.isPortrait ? 46 : 64,
+      weight: 800,
+      color: "#FFFFFF",
+      align: "center",
+      baseline: "middle",
+      alpha: titleAlpha,
+      letterSpacing: 2,
+      maxWidth: st.safe.w - 80,
+      shadowBlur: 28,
+      shadowColor: "rgba(34,211,238,0.35)",
+      role: "title",
+    });
+
+    // Subtitle.
+    if (t > 1.0) {
+      st.drawText(SUBTITLE, cx, cy + (st.isPortrait ? 62 : 78), {
+        size: st.isPortrait ? 22 : 28,
+        weight: 500,
+        color: "#94a3b8",
+        align: "center",
+        baseline: "middle",
+        alpha: titleAlpha * 0.85,
+        maxWidth: st.safe.w - 100,
+        role: "subtitle",
+      });
+    }
+
+    // Chapter label (act chip).
+    const chipAlpha = clamp(Easing.easeOutCubic(Math.min(1, (t - act * DUR_ACT + 0.35) / 0.4)), 0, 1);
+    if (chipAlpha > 0.05) {
+      st.drawChip(cur.title, cx, cy + (st.isPortrait ? 130 : 148), {
+        size: st.isPortrait ? 17 : 20,
+        padX: 16,
+        padY: 7,
+        bg: "rgba(34,211,238,0.16)",
+        border: "rgba(34,211,238,0.45)",
+        color: "#22d3ee",
+        align: "center",
+        alpha: chipAlpha,
+        role: "chapter-chip",
+      });
+    }
+
+    // Supporting line under chip.
+    const lines = [
+      "Is it worth your attention?",
+      "Explained in plain terms.",
+      "The mechanism behind it.",
+      "Changes the outcome.",
+      "Real results.",
+      "Remember it.",
+    ];
+    const line = lines[act];
+    if (line) {
+      st.drawText(line, cx, cy + (st.isPortrait ? 180 : 200), {
+        size: st.isPortrait ? 18 : 22,
+        weight: 400,
+        color: "rgba(255,255,255,0.6)",
+        align: "center",
+        baseline: "middle",
+        alpha: chipAlpha * 0.7,
+        maxWidth: st.safe.w - 120,
+        role: "chapter-line",
+      });
+    }
+
+    st.drawCaptions(t);
+    st.drawChapterRail(t);
+  });
+</script>
+</body>
+</html>
