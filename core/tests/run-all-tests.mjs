@@ -440,12 +440,13 @@ async function testAllStylesReadcheck(styles) {
       await page.goto(`${srv.baseUrl}/core/runtime/stage.js`);
       const meta = await page.evaluate(async () => {
         const { ExplainerStage } = await import("/core/runtime/stage.js");
-        new ExplainerStage({ bgm: "bento_warm", narration: "Optional narration script." });
+        new ExplainerStage({ bgm: "bento_warm", narration: "Optional narration script.", lang: "pt" });
         return window.EXPLAINER_META;
       });
       await page.close();
       assert.equal(meta.bgm, "bento_warm", "ExplainerStage must keep the bgm option");
       assert.equal(meta.narration, "Optional narration script.", "ExplainerStage must keep the narration option");
+      assert.equal(meta.lang, "pt", "ExplainerStage must keep the lang option");
     } finally {
       await srv.close();
     }

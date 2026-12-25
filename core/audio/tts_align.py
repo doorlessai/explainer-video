@@ -24,6 +24,8 @@ DEFAULT_VOICES = {
     "en-female": "en-US-AriaNeural",
     "zh": "zh-CN-YunxiNeural",
     "zh-female": "zh-CN-XiaoxiaoNeural",
+    "pt": "pt-BR-AntonioNeural",
+    "pt-female": "pt-BR-FranciscaNeural",
 }
 
 
@@ -46,7 +48,7 @@ def write_srt(cues: list, srt_path: str, offset: float = 0.0):
         lines.append(c["text"])
         lines.append("")
     os.makedirs(os.path.dirname(os.path.abspath(srt_path)), exist_ok=True)
-    with open(srt_path, "w", encoding="utf-8") as f:
+    with open(srt_path, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
 
 
@@ -312,7 +314,7 @@ def main():
     p.add_argument("--script-file", help="Path to text file containing narration")
     p.add_argument("--lines-file", help="JSON list of { at, text }: speak each line at its own time")
     p.add_argument("--film-duration", type=float, default=None, help="With --lines-file: the last line must end before this time")
-    p.add_argument("--lang", default="en", help="Language preset: en, en-female, zh, zh-female")
+    p.add_argument("--lang", default="en", help="Language preset: en, en-female, zh, zh-female, pt, pt-female")
     p.add_argument("--voice", default=None, help="Explicit edge-tts voice name")
     p.add_argument("--rate", default="+0%", help="Speech rate adjustment, e.g. +5%%")
     p.add_argument("--offline", action="store_true", help="Force local offline TTS fallback")
