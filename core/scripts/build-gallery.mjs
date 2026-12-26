@@ -184,13 +184,14 @@ export function buildGallerySite() {
   const sitemapUrls = [
     SITE_URL,
     ...LOCALES.filter((l) => l.code !== "en").map((l) => `${SITE_URL}?lang=${l.code}`),
+    ...["guides/", "guides/3d-explainer-with-code/", "zh/guides/3d-explainer-with-code/", "mcp/", "zh/mcp/"].map((path) => SITE_URL + path),
   ];
   const sitemapXml =
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     sitemapUrls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`).join("\n") +
     `\n</urlset>\n`;
   fs.writeFileSync(path.join(DOCS_DIR, "sitemap.xml"), sitemapXml, "utf-8");
-  fs.writeFileSync(path.join(DOCS_DIR, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`, "utf-8");
+  fs.writeFileSync(path.join(DOCS_DIR, "robots.txt"), `# Reference for the project. Only /robots.txt at the host root controls crawling.\nUser-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`, "utf-8");
 
   // 5. Write catalog JS data
   const dataJs = `window.EXPLAINER_GALLERY_DATA = ${JSON.stringify({ stations, styles: enrichedStyles }, null, 2)};\n`;
@@ -1406,6 +1407,7 @@ ${hreflangs}
   <footer class="footer">
     <span>Explainer Video · MIT Open Source · $0 API Cost</span>
     <div style="display:flex;gap:18px;">
+      <a id="guides" style="color:var(--fg-secondary)" href="guides/">Guides</a>
       <a href="https://x.com/AveryRunsAI/status/2129862667384897708" target="_blank" rel="noopener">X Guide ↗</a>
       <a href="https://x.com/AveryRunsAI" target="_blank" rel="noopener">@AveryRunsAI on X ↗</a>
       <a href="https://t.me/explainerskill" target="_blank" rel="noopener">Telegram Community ↗</a>

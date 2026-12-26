@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN" class="ev"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>怎么用 MCP 把 Explainer Video 接入 AI 编码助手？ | Explainer Video</title>
+<meta name="description" content="Doorless Labs 的 Explainer Video 提供本地 MCP 服务，可连接支持 stdio 的客户端。">
+<link rel="canonical" href="https://doorlessai.github.io/explainer-video/zh/mcp/">
+<link rel="alternate" hreflang="en" href="https://doorlessai.github.io/explainer-video/mcp/"><link rel="alternate" hreflang="zh-CN" href="https://doorlessai.github.io/explainer-video/zh/mcp/"><link rel="alternate" hreflang="x-default" href="https://doorlessai.github.io/explainer-video/mcp/">
+<meta property="og:title" content="怎么用 MCP 把 Explainer Video 接入 AI 编码助手？"><meta property="og:description" content="Doorless Labs 的 Explainer Video 提供本地 MCP 服务，可连接支持 stdio 的客户端。"><meta property="og:type" content="article"><meta property="og:url" content="https://doorlessai.github.io/explainer-video/zh/mcp/">
+<link rel="stylesheet" href="../../guide.css"><script defer src="../../guide.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "@id": "https://doorlessai.github.io/explainer-video/#application", "name": "Explainer Video", "url": "https://doorlessai.github.io/explainer-video/", "downloadUrl": "https://github.com/doorlessai/explainer-video", "sameAs": "https://github.com/doorlessai/explainer-video", "publisher": {"@type": "Organization", "name": "Doorless Labs", "url": "https://github.com/doorlessai"}, "applicationCategory": "MultimediaApplication", "operatingSystem": "macOS, Linux, Windows", "description": "Explainer Video is an open-source toolkit for 3D explainers and code-driven animation with 133 templates. Preview in a browser and render locally without a video generation API. Your agent and voice service may cost extra.", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "@id": "https://doorlessai.github.io/explainer-video/zh/mcp/#faq", "url": "https://doorlessai.github.io/explainer-video/zh/mcp/#faq", "inLanguage": "zh-CN", "about": {"@id": "https://doorlessai.github.io/explainer-video/#application"}, "mainEntity": [{"@type": "Question", "name": "MCP 能直接改金块数量、导出视频吗？", "acceptedAnswer": {"@type": "Answer", "text": "三个工具提供画风目录和样例说明。经你授权，有文件和终端权限的编码助手可以修改场景副本，再运行本地渲染命令。"}}, {"@type": "Question", "name": "没有弹出工作室面板怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "面板需要客户端支持应用界面。纯文字客户端也能使用 list_explainer_styles 和 get_style_spec。"}}, {"@type": "Question", "name": "查目录需要 API 密钥吗？", "acceptedAnswer": {"@type": "Answer", "text": "本地服务通过 Node.js 读取仓库文件，查询目录无需密钥。使用的 AI 客户端可能需要单独登录。"}}]}]}</script>
+</head><body><header><nav>
+ <a class="logo" href="../../?lang=zh-CN"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M12 9l11 7-11 7z" fill="var(--bg)"/></svg>Explainer Video</a>
+ <div class="tools"><a href="../../zh/guides/3d-explainer-with-code/">代码做 3D</a><a href="https://github.com/doorlessai/explainer-video">GitHub ↗</a><a href="../../mcp/" hreflang="en">English</a></div>
+</nav></header>
+<main><div class="hero"><div>
+ <div class="eyebrow"><span>使用指南</span><a href="../../?lang=zh-CN#videos">视频模板</a><a href="../../?lang=zh-CN#thumbnails">缩略图库</a></div>
+ <h1>怎么用 MCP 把 Explainer Video 接入 AI 编码助手？</h1><p class="lead">Doorless Labs 的 Explainer Video 提供本地 MCP 服务，可连接支持 stdio 的客户端。连接后，助手能查找画风、读取分镜说明并定位样例文件。视频由本地命令行渲染，无需视频生成 API，编码助手本身可能另行收费。</p>
+ <div class="bar"><a class="button" href="#steps">查看步骤 ↓</a><a href="#compare">对照表</a><a href="#faq">常见问题</a></div>
+</div><figure><div class="top"><span>Three.js · WebGL</span><span>00:24 / 3D</span></div>
+        <div class="screen">
+        <iframe id="demo" title="规模对比" data-before="../../demos/wealth-scale-skyscraper/index.html" data-after="../../examples/twenty-cubes/index.html" hidden></iframe>
+        <button id="play" aria-label="播放原始场景"><img src="../../cards/wealth-scale-skyscraper.webp" alt="代表一百万美元的方块"><span>▶</span></button></div>
+        <figcaption><span id="note" aria-live="polite">模板演示 · 渲染需在 MCP 之外单独运行。</span> <a href="../../demos/wealth-scale-skyscraper/index.html?aspect=16:9&amp;hud=1">单独查看场景 ↗</a></figcaption></figure></div>
+<section id="compare" class="block"><h2>三个工具分别能做什么？</h2><table><thead><tr><th scope="col">工具</th><th scope="col">示例参数</th><th scope="col">返回内容</th></tr></thead><tbody><tr><th scope="row">list_explainer_styles</th><td data-label="示例参数">query = skyscraper</td><td data-label="返回内容">匹配的画风编号和简介</td></tr><tr><th scope="row">get_style_spec</th><td data-label="示例参数">styleId = wealth-scale-skyscraper</td><td data-label="返回内容">样例信息、分镜说明和文件路径</td></tr><tr><th scope="row">open_explainer_studio</th><td data-label="示例参数">aspect = 9:16</td><td data-label="返回内容">将 9:16 写入生成的提示词，导出时仍需指定比例。</td></tr></tbody></table></section>
+<section class="block" id="steps"><h2>连接服务，找到第一个场景</h2><div class="tutorial"><ol><li><span class="num">01</span><h3>找到服务入口</h3><p class="step">安装 Node.js，克隆 doorlessai/explainer-video，找到其中的 core/mcp/server.mjs。保留与 core 同级的 styles 目录。</p></li><li><span class="num">02</span><h3>加入本地配置</h3><p class="step">如果客户端采用 mcpServers 格式的 JSON 配置，把下方服务项合并到已有配置，并将示例路径换成本机 server.mjs 的绝对路径。保留原有服务。</p></li><li><span class="num">03</span><h3>验证连接</h3><p class="step">重新连接客户端。让助手用 list_explainer_styles 搜索 skyscraper，再调用 get_style_spec，将 styleId 设为 wealth-scale-skyscraper。返回的 demoPath 就是样例文件路径。</p></li><li><span class="num">04</span><h3>单独渲染视频</h3><p class="step">如需导出 MP4，安装 Chromium 和 FFmpeg，在仓库根目录运行 npm install，再运行 node core/cli.mjs render wealth-scale-skyscraper --silent --out out/tower.mp4。</p></li></ol>
+<aside><div class="top">MCP 配置示例<button class="copy" aria-live="polite">复制</button></div><pre id="snippet">{
+  &quot;mcpServers&quot;: {
+    &quot;explainer_video_studio&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;/absolute/path/to/explainer-video/core/mcp/server.mjs&quot;
+      ]
+    }
+  }
+}</pre></aside></div></section>
+<section class="block faq" id="faq"><h2>常见问题</h2><details open><summary>MCP 能直接改金块数量、导出视频吗？</summary><p>三个工具提供画风目录和样例说明。经你授权，有文件和终端权限的编码助手可以修改场景副本，再运行本地渲染命令。</p></details><details><summary>没有弹出工作室面板怎么办？</summary><p>面板需要客户端支持应用界面。纯文字客户端也能使用 list_explainer_styles 和 get_style_spec。</p></details><details><summary>查目录需要 API 密钥吗？</summary><p>本地服务通过 Node.js 读取仓库文件，查询目录无需密钥。使用的 AI 客户端可能需要单独登录。</p></details></section>
+<section class="block"><h2>资料与示例</h2><div class="links"><a href="https://github.com/doorlessai/explainer-video/blob/main/mcp_config.json">官方插件配置 ↗</a><a href="https://github.com/doorlessai/explainer-video/blob/main/core/mcp/server.mjs">工具定义与返回值 ↗</a><a href="https://github.com/doorlessai/explainer-video/blob/main/core/cli.mjs">本地渲染命令 ↗</a></div></section>
+<div class="next"><a href="../../zh/guides/3d-explainer-with-code/">代码做 3D →</a><a href="../../../stickman-video-director/zh/guides/faceless-stickman-youtube/">同属 Doorless Labs · Stickman Video Director →</a></div></main>
+<footer>Doorless Labs · <a href="https://github.com/doorlessai/explainer-video">Explainer Video ↗</a> · MIT</footer></body></html>
