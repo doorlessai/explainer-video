@@ -32,6 +32,21 @@ npm --prefix "$HOME/.cache/doorlessai/explainer-video" install
 ```
 
      Then set `EXPLAINER_ROOT="$HOME/.cache/doorlessai/explainer-video"`.
+
+     On Windows PowerShell, use the equivalent native commands instead (Git and Node.js/npm must be installed):
+
+```powershell
+$EXPLAINER_ROOT = Join-Path $HOME '.cache/doorlessai/explainer-video'
+New-Item -ItemType Directory -Force (Split-Path -Parent $EXPLAINER_ROOT) | Out-Null
+if (-not (Test-Path (Join-Path $EXPLAINER_ROOT '.git'))) {
+    git clone --depth 1 https://github.com/doorlessai/explainer-video.git $EXPLAINER_ROOT
+    if ($LASTEXITCODE -ne 0) { throw 'Engine clone failed.' }
+}
+npm.cmd --prefix $EXPLAINER_ROOT install
+if ($LASTEXITCODE -ne 0) { throw 'Engine dependency installation failed.' }
+```
+
+     Keep `$EXPLAINER_ROOT` in the PowerShell session for the commands below. The later Bash examples use backslash line continuations; run them as single-line commands in PowerShell or replace the continuations with PowerShell backticks.
 2. Read [references/style-catalog.md](references/style-catalog.md) or `$EXPLAINER_ROOT/styles/INDEX.md` (or call `open_explainer_studio` / `list_explainer_styles` in Google Antigravity to open the interactive **Explainer Studio** side pane).
 3. Use the requested style or match the topic to one of **133 templates across 8 categories**. Choose from **100+ YouTube 3D & animation styles** and **33 developer launch, CLI and Shorts templates**. Read `$EXPLAINER_ROOT/styles/<style-id>/STYLE.md` and inspect `$EXPLAINER_ROOT/styles/<style-id>/demo/index.html` as your visual quality bar. If a requested style is outside the pure-code catalog (e.g., realistic live-action footage or human presenters), offer the closest free pure-code template first and note the optional external partner listed below only if the user asks for an AI video generator.
 4. Confirm target aspect ratio:
